@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[Open the interactive report](https://technology1521.github.io/prompt-race/)** · [简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
+**[Open the interactive report](https://technology1521.github.io/prompt-race/)** · [简体中文](README.zh-CN.md) · [Offline demo](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
 
 **Two runs scored 6/8. One of them quietly cut the refund window from 30 days to 14.**
 

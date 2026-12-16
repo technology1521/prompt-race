@@ -53,6 +53,7 @@
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
     $('language').textContent = chinese ? 'English' : '中文';
     $('sample').hidden = !demo;
+    $('projectLink').hidden = !demo;
     $('kicker').textContent = suite.cases.length + ' ' + t(suite.cases.length === 1 ? 'oneCase' : 'cases') + '  /  ' +
       comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
     $('find').placeholder = t('search');

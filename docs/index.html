@@ -170,6 +170,10 @@ footer span:last-child { text-align: right }
   header { background: white; color: black }
   body { print-color-adjust: exact }
 }
+
+footer { flex-wrap: wrap; row-gap: 8px; }
+.source-repo { color: inherit; font-weight: 650; white-space: nowrap; text-underline-offset: 3px; }
+.source-repo:hover { text-decoration-thickness: 2px; }
 </style>
 </head>
 <body>
@@ -230,6 +234,7 @@ footer span:last-child { text-align: right }
   </div>
   <footer>
     <span id="coverage"></span><span id="gate"></span>
+    <a id="projectLink" class="source-repo" hidden href="https://github.com/technology1521/prompt-race" target="_blank" rel="noreferrer noopener">GitHub ↗</a>
   </footer>
 </main>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
@@ -289,6 +294,7 @@ footer span:last-child { text-align: right }
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
     $('language').textContent = chinese ? 'English' : '中文';
     $('sample').hidden = !demo;
+    $('projectLink').hidden = !demo;
     $('kicker').textContent = suite.cases.length + ' ' + t(suite.cases.length === 1 ? 'oneCase' : 'cases') + '  /  ' +
       comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
     $('find').placeholder = t('search');

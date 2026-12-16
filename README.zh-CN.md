@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[查看交互报告](https://technology1521.github.io/prompt-race/)** · [English](README.md) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
+**[查看交互报告](https://technology1521.github.io/prompt-race/)** · [English](README.md) · [下载示例报告](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
 
 **两次评测都是 8 题通过 6 题，但其中一版把 30 天退货期写成了 14 天。**
 
