@@ -14,7 +14,13 @@ const blindLabels = {
   blindDone: ['Review results', '盲评结果'],
   blindLocked: ['Votes are locked. Select any case to check the pairing and your notes.',
     '投票已锁定。选择任一题可查看回答来源和评审备注。'],
-  blindSaved: ['Save progress', '保存进度'], blindReport: ['Save results', '保存结果'],
+  blindSaved: ['Save progress JSON', '保存进度 JSON'], blindReport: ['Save full JSON', '保存完整 JSON'],
+  shareTitle: ['Share the counts', '分享统计'],
+  shareHint: ['A/B counts, ties and skips only. Save the full JSON separately to reopen this review.',
+    '摘要只含 A、B 的胜场、平局、跳过和总题数。需要重新打开时，请另存完整 JSON。'],
+  shareSvg: ['Save SVG', '下载 SVG'], shareMarkdown: ['Save Markdown', '下载 Markdown'],
+  shareDone: ['Summary download requested.', '已请求下载统计摘要。'],
+  shareError: ['Unable to prepare this summary.', '无法生成统计摘要。'],
   blindPrivacy: ['Review JSON includes both names, prompts, answers and notes. Save it before closing this tab.',
     '盲评 JSON 含两组名称、提示词、回答和备注。关闭页面前请保存。'],
   blindExportFail: ['Unable to save. Open this page over HTTPS or as a local file in a browser with Web Crypto.',
@@ -77,6 +83,8 @@ function installBlind({ $, el, t, toggleLanguage }) {
     $('reviewProgress').max = rows.length;
     $('reviewProgress').value = done;
     $('reviewTotals').hidden = !revealed;
+    $('reviewShare').hidden = !revealed;
+    $('shareSvg').disabled = $('shareMarkdown').disabled = !revealed;
     $('reviewTotals').replaceChildren();
     if (revealed) {
       for (const key of ['A', 'B', 'tie', 'skip']) {
@@ -120,6 +128,7 @@ function installBlind({ $, el, t, toggleLanguage }) {
     revision = saved = 0;
     jump.replaceChildren(...next.rows.map(() => new Option()));
     $('reviewNotice').textContent = '';
+    $('shareNotice').textContent = '';
     labels();
     showCase();
     dialog.showModal();
@@ -169,6 +178,7 @@ function installBlind({ $, el, t, toggleLanguage }) {
   });
   $('reviewLanguage').addEventListener('click', () => {
     toggleLanguage();
+    $('shareNotice').textContent = '';
     previousTitle = document.title;
     labels();
     showCase();
@@ -179,6 +189,20 @@ function installBlind({ $, el, t, toggleLanguage }) {
     labels();
     showCase(true);
   });
+  function share(asSvg) {
+    if (!session?.revealed) return;
+    try {
+      const { svg, markdown } = reviewSummary(session, document.documentElement.lang);
+      if (asSvg) downloadText(svg, 'blind-summary.svg', 'image/svg+xml');
+      else downloadText(markdown, 'blind-summary.md', 'text/markdown');
+      // A summary cannot restore a review. Keep the full JSON save state separate.
+      $('shareNotice').textContent = t('shareDone');
+    } catch {
+      $('shareNotice').textContent = t('shareError');
+    }
+  }
+  $('shareSvg').addEventListener('click', () => share(true));
+  $('shareMarkdown').addEventListener('click', () => share(false));
   $('reviewSave').addEventListener('click', async () => {
     const current = session, at = revision, final = current.revealed;
     try {

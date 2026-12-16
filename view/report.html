@@ -147,6 +147,17 @@
     <progress id="reviewProgress" aria-labelledby="reviewCount"></progress>
     <p id="reviewIntro"></p>
     <div id="reviewTotals" hidden></div>
+    <section id="reviewShare" hidden aria-labelledby="shareTitle">
+      <div>
+        <strong id="shareTitle" data-i18n="shareTitle"></strong>
+        <p id="shareHint" data-i18n="shareHint"></p>
+      </div>
+      <div class="buttons">
+        <button id="shareSvg" class="light" type="button" disabled aria-describedby="shareHint" data-i18n="shareSvg"></button>
+        <button id="shareMarkdown" class="light" type="button" disabled aria-describedby="shareHint" data-i18n="shareMarkdown"></button>
+      </div>
+      <p id="shareNotice" role="status"></p>
+    </section>
     <div class="review-nav">
       <button class="light" id="reviewPrev" type="button" data-i18n="previous"></button>
       <select id="reviewJump"></select>

@@ -289,6 +289,15 @@ body:has(#judge[open]) > :is(header, main) { display: none }
 #reviewTotals > div:nth-child(n+3) { background: #e6e7df }
 #reviewTotals span { font-size: 14px; overflow-wrap: anywhere }
 #reviewTotals strong { font: bold 25px var(--mono) }
+#reviewShare:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 14px; padding: 13px 15px; background: var(--ink); color: var(--white); border-radius: 8px }
+#reviewShare > div:first-child { flex: 1 1 330px }
+#reviewShare strong { color: #9bf0ce; font-size: 17px }
+#reviewShare .light { color: var(--ink); background: var(--white); min-height: 40px }
+#reviewShare .light:hover { background: #e0eee5 }
+#reviewShare .light:focus-visible { outline-color: #9bf0ce }
+#shareHint, #shareNotice { font-size: 14px; line-height: 1.45; margin: 2px 0 0 }
+#shareNotice { flex-basis: 100%; color: #9bf0ce }
+#shareNotice:empty { display: none }
 .review-actions { border-top: 1px solid #b7c3b8; padding-top: 14px; margin-top: 15px; justify-content: space-between }
 #reviewNotice:not(:empty) { margin-top: 6px; font-size: 14px; font-weight: 600 }
 @media (max-width: 760px) {

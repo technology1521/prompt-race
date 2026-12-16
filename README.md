@@ -29,10 +29,27 @@ For a small comparison, try `{"id":"water","output":"Harbor"}` in A and `{"id":"
 
 1. For your own review, open **Blind review** and load two JSONL files such as [judge-a](examples/judge-a.jsonl) and [judge-b](examples/judge-b.jsonl). Use the same unique IDs in both files. Order can differ. In this mode each row can include a `prompt` string, for example `{"id":"a","prompt":"When?","output":"Friday."}`. An optional suite can supply prompts for the same IDs. All supplied prompts for an ID must match exactly.
 2. Choose **Start review**. For each pair, add an optional note, then pick **Prefer left**, **Prefer right**, **Tie** or **Skip** with buttons or keys **1–4**. The next unreviewed pair opens automatically. Use **← / →** or the case list to revise a decision. The viewer balances left and right positions across the batch and keeps them fixed throughout the session.
-3. **Save progress** downloads a complete JSON file. Resume with **Blind review → Open review JSON**. This restores the saved pairs, position, votes and notes independently of any files currently in the editor. Nothing is automatically saved between visits.
-4. After every pair has a decision, **Lock & reveal** shows the original names, wins, ties and skips. **Save results** adds the winning run for each case and the totals. Reopen the results to audit any vote. Ties and skips give neither run a win.
+3. **Save progress JSON** downloads a complete JSON file. Resume with **Blind review → Open review JSON**. This restores the saved pairs, position, votes and notes independently of any files currently in the editor. Nothing is automatically saved between visits.
+4. After every pair has a decision, **Lock & reveal** shows the original names, wins, ties and skips. **Save full JSON** adds the winning run for each case and the totals. Reopen the results to audit any vote. Ties and skips give neither run a win.
 
 The voting screen hides file names, case IDs, metrics and checks. Remove any identifying text from the prompts and answers yourself. Review files contain both names, the text, side assignments and notes in plain text. Their SHA-256 checksum catches accidental edits. Anyone with the file can read or change it. Use a browser with Web Crypto over HTTPS or a local file. Each review accepts up to 5,000 pairs, 5 MiB per input, and up to 48 MiB when reopening a review JSON.
+
+### Share the counts without the answers
+
+[Try the four pairs](https://technology1521.github.io/prompt-race/#blind) or [follow the walkthrough](https://technology1521.github.io/notes/blind-review/). Choose by wording because each pair can switch sides.
+
+1. Choose the answer that keeps Friday delivery.
+2. Choose the answer that allows a return request within 30 days without guaranteeing a refund.
+3. Skip the ferry announcement.
+4. Mark the identical summaries as a tie, then choose **Lock & reveal**.
+
+![Blind review of four cases. A and B each win once, one case ties and one is skipped.](docs/summary-en.svg)
+
+Under **Share the counts**, use **Save SVG** for a README image or **Save Markdown** for a table. To embed the image, place it next to your README and add `![Blind review results](./blind-summary.svg)`. Switch languages before downloading to change the labels.
+
+A and B refer to the original input slots. Each count uses **all four cases** as its denominator. A and B each won 1/4, one case tied and one was skipped. The denominator stays the same even if every case is skipped.
+
+Only the totals and fixed labels appear in these two files. They omit names, filenames, IDs, prompts, answers, notes, side assignments, seeds and checksums. Counts can still reveal individual votes in a small review. Keep the **full JSON** private to reopen the review or audit individual decisions. The summary cannot restore it.
 
 ## Try the CLI
 

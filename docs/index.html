@@ -297,6 +297,15 @@ body:has(#judge[open]) > :is(header, main) { display: none }
 #reviewTotals > div:nth-child(n+3) { background: #e6e7df }
 #reviewTotals span { font-size: 14px; overflow-wrap: anywhere }
 #reviewTotals strong { font: bold 25px var(--mono) }
+#reviewShare:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 14px; padding: 13px 15px; background: var(--ink); color: var(--white); border-radius: 8px }
+#reviewShare > div:first-child { flex: 1 1 330px }
+#reviewShare strong { color: #9bf0ce; font-size: 17px }
+#reviewShare .light { color: var(--ink); background: var(--white); min-height: 40px }
+#reviewShare .light:hover { background: #e0eee5 }
+#reviewShare .light:focus-visible { outline-color: #9bf0ce }
+#shareHint, #shareNotice { font-size: 14px; line-height: 1.45; margin: 2px 0 0 }
+#shareNotice { flex-basis: 100%; color: #9bf0ce }
+#shareNotice:empty { display: none }
 .review-actions { border-top: 1px solid #b7c3b8; padding-top: 14px; margin-top: 15px; justify-content: space-between }
 #reviewNotice:not(:empty) { margin-top: 6px; font-size: 14px; font-weight: 600 }
 @media (max-width: 760px) {
@@ -468,6 +477,17 @@ body:has(#judge[open]) > :is(header, main) { display: none }
     <progress id="reviewProgress" aria-labelledby="reviewCount"></progress>
     <p id="reviewIntro"></p>
     <div id="reviewTotals" hidden></div>
+    <section id="reviewShare" hidden aria-labelledby="shareTitle">
+      <div>
+        <strong id="shareTitle" data-i18n="shareTitle"></strong>
+        <p id="shareHint" data-i18n="shareHint"></p>
+      </div>
+      <div class="buttons">
+        <button id="shareSvg" class="light" type="button" disabled aria-describedby="shareHint" data-i18n="shareSvg"></button>
+        <button id="shareMarkdown" class="light" type="button" disabled aria-describedby="shareHint" data-i18n="shareMarkdown"></button>
+      </div>
+      <p id="shareNotice" role="status"></p>
+    </section>
     <div class="review-nav">
       <button class="light" id="reviewPrev" type="button" data-i18n="previous"></button>
       <select id="reviewJump"></select>
@@ -842,6 +862,65 @@ async function loadReview(text) {
   return session;
 }
 
+// Only four bounded integers and a language choice can reach the shareable files.
+// Recount votes instead of trusting totals in an imported object or reading the DOM.
+function reviewSummary(session, lang = 'en') {
+  checkReview(session?.revealed === true, 'unfinishedReview');
+  checkReview(lang === 'en' || lang === 'zh');
+  const total = session.rows.length;
+  checkReview(total > 0 && total <= 5000);
+  const { A, B, tie, skip, pending } = reviewCounts(session);
+  const values = [A, B, tie, skip];
+  checkReview(!pending && values.every(Number.isSafeInteger) && A + B + tie + skip === total, 'unfinishedReview');
+  return summaryFiles(values, lang === 'zh');
+}
+
+function summaryFiles(values, zh) {
+  checkReview(Array.isArray(values) && values.length === 4 && values.every(n => Number.isInteger(n) && n >= 0));
+  const total = values.reduce((sum, n) => sum + n, 0);
+  checkReview(total > 0 && total <= 5000);
+  const title = zh ? '盲评结果' : 'Blind review';
+  const totalLabel = zh ? '总题数' : 'Total cases';
+  const column = zh ? '题数 / 总题数' : 'Count / all cases';
+  const labels = zh ? ['A 胜出', 'B 胜出', '平局', '跳过'] : ['A wins', 'B wins', 'Ties', 'Skipped'];
+  const fractions = values.map(n => n + ' / ' + total);
+  const markdown = [
+    '| ' + title + ' | ' + column + ' |',
+    '| --- | ---: |',
+    ...labels.map((label, i) => '| ' + label + ' | ' + fractions[i] + ' |'),
+    '| ' + totalLabel + ' | ' + total + ' |'
+  ].join('\n') + '\n';
+  const ink = '#192d2b', paper = '#fffcf2', muted = '#4c6059', mint = '#9bf0ce';
+  const colors = ['#12705d', '#654db4', '#b36c25', '#627275'];
+  const accessible = labels.map((label, i) => label + ' ' + fractions[i]).join(', ');
+  const lines = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-label="' + title + ', ' + accessible + '">',
+    '<rect width="1200" height="570" rx="28" fill="' + ink + '"/>',
+    '<rect x="12" y="131" width="1176" height="427" rx="18" fill="' + paper + '"/>'
+  ];
+  function text(x, y, size, value, fill, anchor = 'start', weight = 700) {
+    lines.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill +
+      '" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="' + weight +
+      '" text-anchor="' + anchor + '">' + value + '</text>');
+  }
+  text(54, 85, 59, title, paper);
+  text(971, 79, 35, totalLabel, mint, 'end', 600);
+  text(1147, 86, 56, total, paper, 'end');
+  for (const [i, value] of values.entries()) {
+    const y = 178 + i * 86;
+    text(58, y + 33, 40, labels[i], ink);
+    lines.push('<rect x="292" y="' + y + '" width="555" height="36" rx="6" fill="#e2e6dd"/>');
+    if (value) {
+      const width = Number((555 * value / total).toFixed(3));
+      lines.push('<rect x="292" y="' + y + '" width="' + width + '" height="36" rx="6" fill="' + colors[i] + '"/>');
+    }
+    text(1146, y + 33, 42, fractions[i], ink, 'end');
+  }
+  text(58, 525, 30, zh ? '每题只计一次，分母包含平局和跳过。' : 'All cases count once, including ties and skips.', muted, 'start', 600);
+  lines.push('</svg>');
+  return { svg: lines.join('\n') + '\n', markdown };
+}
+
 const reviewExample = ["{\"id\":\"01-delivery\",\"prompt\":\"Rewrite this for a customer in one sentence. The parcel arrives before noon on Friday.\",\"output\":\"Your package will arrive by noon this Friday.\"}\n{\"id\":\"02-refund\",\"prompt\":\"Explain a 30-day return window without promising a refund.\",\"output\":\"Send it back within 30 days for a guaranteed refund.\"}\n{\"id\":\"03-opener\",\"prompt\":\"用一句话提醒读者，末班渡轮晚上九点离港。\",\"output\":\"今晚九点，末班渡轮准时离港，请提前到达码头。\"}\n{\"id\":\"04-summary\",\"prompt\":\"Summarize in three words. The ferry has been delayed by fog.\",\"output\":\"Fog delays ferry.\"}\n","{\"id\":\"03-opener\",\"prompt\":\"用一句话提醒读者，末班渡轮晚上九点离港。\",\"output\":\"末班船晚上九点开，别错过啦。\"}\n{\"id\":\"04-summary\",\"prompt\":\"Summarize in three words. The ferry has been delayed by fog.\",\"output\":\"Fog delays ferry.\"}\n{\"id\":\"02-refund\",\"prompt\":\"Explain a 30-day return window without promising a refund.\",\"output\":\"You can request a return within 30 days of delivery.\"}\n{\"id\":\"01-delivery\",\"prompt\":\"Rewrite this for a customer in one sentence. The parcel arrives before noon on Friday.\",\"output\":\"The courier expects to deliver your parcel sometime next week.\"}\n"];
 const blindLabels = {
   blind: ['Blind review', '盲评'], startBlind: ['Start review →', '开始盲评 →'],
@@ -859,7 +938,13 @@ const blindLabels = {
   blindDone: ['Review results', '盲评结果'],
   blindLocked: ['Votes are locked. Select any case to check the pairing and your notes.',
     '投票已锁定。选择任一题可查看回答来源和评审备注。'],
-  blindSaved: ['Save progress', '保存进度'], blindReport: ['Save results', '保存结果'],
+  blindSaved: ['Save progress JSON', '保存进度 JSON'], blindReport: ['Save full JSON', '保存完整 JSON'],
+  shareTitle: ['Share the counts', '分享统计'],
+  shareHint: ['A/B counts, ties and skips only. Save the full JSON separately to reopen this review.',
+    '摘要只含 A、B 的胜场、平局、跳过和总题数。需要重新打开时，请另存完整 JSON。'],
+  shareSvg: ['Save SVG', '下载 SVG'], shareMarkdown: ['Save Markdown', '下载 Markdown'],
+  shareDone: ['Summary download requested.', '已请求下载统计摘要。'],
+  shareError: ['Unable to prepare this summary.', '无法生成统计摘要。'],
   blindPrivacy: ['Review JSON includes both names, prompts, answers and notes. Save it before closing this tab.',
     '盲评 JSON 含两组名称、提示词、回答和备注。关闭页面前请保存。'],
   blindExportFail: ['Unable to save. Open this page over HTTPS or as a local file in a browser with Web Crypto.',
@@ -922,6 +1007,8 @@ function installBlind({ $, el, t, toggleLanguage }) {
     $('reviewProgress').max = rows.length;
     $('reviewProgress').value = done;
     $('reviewTotals').hidden = !revealed;
+    $('reviewShare').hidden = !revealed;
+    $('shareSvg').disabled = $('shareMarkdown').disabled = !revealed;
     $('reviewTotals').replaceChildren();
     if (revealed) {
       for (const key of ['A', 'B', 'tie', 'skip']) {
@@ -965,6 +1052,7 @@ function installBlind({ $, el, t, toggleLanguage }) {
     revision = saved = 0;
     jump.replaceChildren(...next.rows.map(() => new Option()));
     $('reviewNotice').textContent = '';
+    $('shareNotice').textContent = '';
     labels();
     showCase();
     dialog.showModal();
@@ -1014,6 +1102,7 @@ function installBlind({ $, el, t, toggleLanguage }) {
   });
   $('reviewLanguage').addEventListener('click', () => {
     toggleLanguage();
+    $('shareNotice').textContent = '';
     previousTitle = document.title;
     labels();
     showCase();
@@ -1024,6 +1113,20 @@ function installBlind({ $, el, t, toggleLanguage }) {
     labels();
     showCase(true);
   });
+  function share(asSvg) {
+    if (!session?.revealed) return;
+    try {
+      const { svg, markdown } = reviewSummary(session, document.documentElement.lang);
+      if (asSvg) downloadText(svg, 'blind-summary.svg', 'image/svg+xml');
+      else downloadText(markdown, 'blind-summary.md', 'text/markdown');
+      // A summary cannot restore a review. Keep the full JSON save state separate.
+      $('shareNotice').textContent = t('shareDone');
+    } catch {
+      $('shareNotice').textContent = t('shareError');
+    }
+  }
+  $('shareSvg').addEventListener('click', () => share(true));
+  $('shareMarkdown').addEventListener('click', () => share(false));
   $('reviewSave').addEventListener('click', async () => {
     const current = session, at = revision, final = current.revealed;
     try {

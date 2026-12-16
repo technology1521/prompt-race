@@ -14,7 +14,11 @@ const browser = await chromium.launch({ executablePath: process.argv[3] || undef
 try {
   const context = await browser.newContext({ offline: true, acceptDownloads: true,
     viewport: { width: 1380, height: 930 } });
-  await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: Object.freeze({ writeText: async () => {} }) });
+    Object.defineProperty(Document.prototype, 'execCommand', { value: () => false });
+    for (const type of ['copy', 'cut', 'paste']) addEventListener(type, e => e.preventDefault(), true);
+  });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
@@ -228,6 +232,8 @@ try {
   await $('#judge').waitFor();
   assert.ok(await $('main').isHidden());
   assert.ok(await $('#reviewReveal').isDisabled());
+  assert.ok(await $('#reviewShare').isHidden());
+  assert.ok(await $('#shareSvg').isDisabled() && await $('#shareMarkdown').isDisabled());
   assert.match(await text('#reviewCount'), /0 \/ 5/);
   const outputs = () => $('#judge .review-output p').allTextContents();
   const firstPair = await outputs();
@@ -278,6 +284,7 @@ try {
   await $('#reviewNext').click();
   for (const key of ['3', '4', '1', '3']) await page.keyboard.press(key);
   assert.ok(await $('#reviewReveal').isEnabled());
+  assert.ok(await $('#reviewShare').isHidden());
   await hideNames();
   let discarded = false;
   page.once('dialog', async prompt => {
@@ -291,6 +298,23 @@ try {
   assert.match(await text('#reviewTotals'), /private-baseline/);
   assert.match(await text('#reviewTotals'), /private-candidate/);
   assert.ok(await $('#voteButtons').isHidden());
+  assert.ok(await $('#reviewShare').isVisible());
+  const summary = async () => {
+    const svg = readFileSync(await download('#shareSvg'), 'utf8');
+    const md = readFileSync(await download('#shareMarkdown'), 'utf8');
+    assert.doesNotMatch(svg + md, /private-|01-hidden-id|备注 12|旧记录|Alder|Birch|<metadata|sha256|\.jsonl/);
+    assert.equal((md.match(/\/ 5/g) || []).length, 4);
+    return { svg, md };
+  };
+  const shared = await summary();
+  assert.match(shared.md, /Skipped \| 1 \/ 5/);
+  let warned = false;
+  page.once('dialog', async prompt => {
+    warned = prompt.type() === 'confirm';
+    await prompt.dismiss();
+  });
+  await $('#reviewClose').click();
+  assert.ok(warned, 'A statistics download must not mark the review as saved');
   await $('#reviewJump').selectOption({ index: 0 });
   assert.ok(await $('#reviewNote').evaluate(el => el.readOnly));
   await page.keyboard.press('4');
@@ -306,6 +330,14 @@ try {
   await $('#reviewFile').setInputFiles(results);
   await $('#judge').waitFor();
   assert.equal(await text('#reviewTitle'), 'Review results');
+  assert.deepEqual(await summary(), shared);
+  await $('#reviewLanguage').click();
+  assert.match((await summary()).md, /跳过 \| 1 \/ 5/);
+  for (const width of [320, 375, 640, 641, 760, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await $('#judge').evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+  }
+  await $('#reviewLanguage').click();
   assert.ok(await $('#reviewReveal').isHidden());
   assert.deepEqual(await outputs(), firstPair);
   await screen('blind-results');

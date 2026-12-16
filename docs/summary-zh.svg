@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-label="盲评结果, A 胜出 1 / 4, B 胜出 1 / 4, 平局 1 / 4, 跳过 1 / 4">
+<rect width="1200" height="570" rx="28" fill="#192d2b"/>
+<rect x="12" y="131" width="1176" height="427" rx="18" fill="#fffcf2"/>
+<text x="54" y="85" font-size="59" fill="#fffcf2" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="start">盲评结果</text>
+<text x="971" y="79" font-size="35" fill="#9bf0ce" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="end">总题数</text>
+<text x="1147" y="86" font-size="56" fill="#fffcf2" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="end">4</text>
+<text x="58" y="211" font-size="40" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="start">A 胜出</text>
+<rect x="292" y="178" width="555" height="36" rx="6" fill="#e2e6dd"/>
+<rect x="292" y="178" width="138.75" height="36" rx="6" fill="#12705d"/>
+<text x="1146" y="211" font-size="42" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="end">1 / 4</text>
+<text x="58" y="297" font-size="40" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="start">B 胜出</text>
+<rect x="292" y="264" width="555" height="36" rx="6" fill="#e2e6dd"/>
+<rect x="292" y="264" width="138.75" height="36" rx="6" fill="#654db4"/>
+<text x="1146" y="297" font-size="42" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="end">1 / 4</text>
+<text x="58" y="383" font-size="40" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="start">平局</text>
+<rect x="292" y="350" width="555" height="36" rx="6" fill="#e2e6dd"/>
+<rect x="292" y="350" width="138.75" height="36" rx="6" fill="#b36c25"/>
+<text x="1146" y="383" font-size="42" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="end">1 / 4</text>
+<text x="58" y="469" font-size="40" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="start">跳过</text>
+<rect x="292" y="436" width="555" height="36" rx="6" fill="#e2e6dd"/>
+<rect x="292" y="436" width="138.75" height="36" rx="6" fill="#627275"/>
+<text x="1146" y="469" font-size="42" fill="#192d2b" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="700" text-anchor="end">1 / 4</text>
+<text x="58" y="525" font-size="30" fill="#4c6059" font-family="Segoe UI, Helvetica Neue, Microsoft YaHei, sans-serif" font-weight="600" text-anchor="start">每题只计一次，分母包含平局和跳过。</text>
+</svg>
