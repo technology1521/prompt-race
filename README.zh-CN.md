@@ -118,6 +118,8 @@ node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html 
 
 ### 导入程序已有的日志
 
+已有 Promptfoo 导出的 JSONL？[离线复核其中两列](examples/promptfoo/README.zh-CN.md)。示例按测试序号对齐六条乱序记录。两组都通过了 2/3，其中一组却把退货期从 30 天写成了 130 天。
+
 [导入脚本](examples/import.mjs) 从[示例记录](examples/recordings.jsonl) 的 `response.choices[0].message.content` 读取文本。根据自己的日志格式修改 `convert()` 即可。为保护原始数据，导入脚本要求目标文件尚不存在。
 
 ```sh
@@ -161,6 +163,8 @@ node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html 
 - 工具只评估明确写入的规则。每题只有一条记录，无法据此计算多次采样的波动。所有输入会加载到内存。浏览器支持 `Intl.Segmenter` 时，两段文本合计不超过 16,000 个 UTF-16 单元且分词数量乘积不超过 450,000 才逐词高亮。更长的回答仍会完整展示。
 
 ## 开发
+
+[用两条虚构回答反馈问题](CONTRIBUTING.zh-CN.md)。指南列出了命令行的预期结果和浏览器里的复现步骤。
 
 ```sh
 node --test

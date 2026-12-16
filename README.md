@@ -118,6 +118,8 @@ This example writes both reports and exits **1** because `window` lost a check. 
 
 ### Import an existing log
 
+Already have a Promptfoo JSONL export? [Recheck two columns offline](examples/promptfoo/). The example aligns six shuffled results by test index. Both columns score 2/3, but one changed the return policy from 30 to 130 days.
+
 The [adapter](examples/import.mjs) reads [saved envelopes](examples/recordings.jsonl) and takes text from `response.choices[0].message.content`. Edit `convert()` to match your own format. The destination must be a new file.
 
 ```sh
@@ -161,6 +163,8 @@ node race.mjs cases.local.json old.local.jsonl new.local.jsonl --html output/rev
 - Checks cover only your stated rules. A single observation per case cannot measure sampling variance. Big suites are held in memory. Word highlighting uses the browser’s `Intl.Segmenter` when available, up to 16,000 combined UTF-16 units and 450,000 word pairs. Larger answers still display in full.
 
 ## Development
+
+[Report a reproducible mismatch](CONTRIBUTING.md) using a pair of made-up answers. The guide includes expected CLI results and a short browser check.
 
 ```sh
 node --test

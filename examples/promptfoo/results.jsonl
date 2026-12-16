@@ -1,0 +1,6 @@
+{"testIdx":2,"promptIdx":1,"provider":{"id":"demo-b"},"success":true,"score":1,"response":{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}"}}
+{"testIdx":1,"promptIdx":0,"provider":{"id":"demo-a"},"success":true,"score":1,"response":{"output":"{\"minutes\":8,\"reply\":\"About 8 minutes.\"}"}}
+{"testIdx":0,"promptIdx":1,"provider":{"id":"demo-b"},"success":true,"score":1,"response":{"output":"{\"days\":130,\"reply\":\"Returns accepted within 130 days.\"}"}}
+{"testIdx":0,"promptIdx":0,"provider":{"id":"demo-a"},"success":true,"score":1,"response":{"output":"{\"days\":30,\"reply\":\"Returns accepted within 30 days.\"}"}}
+{"testIdx":2,"promptIdx":0,"provider":{"id":"demo-a"},"success":true,"score":1,"response":{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"red cable\",\"qty\":2}]}"}}
+{"testIdx":1,"promptIdx":1,"provider":{"id":"demo-b"},"success":true,"score":1,"response":{"output":"{\"minutes\":8,\"reply\":\"预计等待约 8 分钟。\"}"}}

@@ -5,6 +5,7 @@ output/
 /report.json
 *.local.jsonl
 *.local.json
+/examples/promptfoo/runs/
 .env
 .env.*
 .DS_Store
