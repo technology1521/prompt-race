@@ -1,0 +1,3 @@
+{"id":"refund-window","output":"{\"days\":30,\"reply\":\"You have 30 days to return it.\"}"}
+{"id":"queue-status","output":"{\"minutes\":8,\"reply\":\"We estimate 8 minutes but cannot guarantee that.\"}"}
+{"id":"line-items","output":"{\"items\":[{\"qty\":1,\"name\":\"blue pencil\"},{\"qty\":2,\"name\":\"green pen\"}]}"}

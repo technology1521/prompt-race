@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const { chromium } = createRequire(import.meta.url)(process.argv[2] || 'playwright');
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = path.join(root, 'output/playwright');
+const output = process.env.PROMPT_RACE_BROWSER_OUTPUT || path.join(root, 'output/playwright');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.argv[3] || undefined, headless: true });
 try {
@@ -410,6 +410,52 @@ try {
   await $('#language').click();
   assert.equal(await text('.whitespace button'),'Show changed whitespace');
   await screen('whitespace');
+  // Only a fresh demo page can start this lab. The actual field checks and
+  // candidate data should survive language changes, but never a user import.
+  for (const [hash, lang] of [['checks', 'en'], ['checks-zh', 'zh']]) {
+    await page.goto('about:blank');
+    await page.goto(demoURL + '#' + hash);
+    assert.equal(await $('html').getAttribute('lang'), lang);
+    const example = key => $('[data-example="' + key + '"]');
+    const checkScore = async n => {
+      assert.equal(await text('#checkScore strong'), n + ' / 3');
+      assert.equal(await $('.check-row > b.ok').count(), n);
+    };
+    await checkScore(3);
+    for (const width of [320, 390, 760, 1100]) {
+      await page.setViewportSize({ width, height: 850 });
+      assert(await $('html').evaluate(doc => doc.scrollWidth <= innerWidth), lang + ' checks ' + width);
+      if (lang === 'zh' && width === 390) await screen('checks-mobile');
+    }
+    await example('strong').press('Enter');
+    await checkScore(0);
+    assert.match(await text('#detail'), /130/);
+    await $('.check-row').last().press('Space');
+    assert.equal(await text('#detail h3'), 'line-items');
+    assert.equal(await $('#detail .rule-grid .bad').count(), 2);
+    await example('correct').press('Enter');
+    await checkScore(3);
+    assert.equal(await text('#detail h3'), 'line-items');
+    await example('weak').press('Space');
+    await checkScore(2);
+    assert.match(await text('#checkRows'), /guarantee/);
+    await $('#language').click();
+    await checkScore(2);
+    await $('#leaveChecks').click();
+    assert.equal(await text('h1'), 'Support inbox');
+  }
+  await page.reload();
+  await enter();
+  await $('#before').fill(row('my-case', 'first'));
+  await $('#after').fill(row('my-case', 'second'));
+  await $('#compareFiles').click();
+  await page.evaluate(() => { location.hash = '#checks'; });
+  assert(await $('#checkLab').isHidden());
+  assert.equal(await text('#detail h3'), 'my-case');
+  const independent = await download('#saveHtml');
+  assert.doesNotMatch(readFileSync(independent, 'utf8'), /const checkFiles|id="checkLab"|130 days|red cable/);
+  await page.goto(pathToFileURL(independent).href + '#checks-zh');
+  assert.equal(await text('#detail h3'), 'my-case');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
   console.log('Chromium ' + browser.version() + ' verified 12 report, 14 importer and 12 blind layouts, seven whitespace pairs, drag/drop, keyboard, validation, reset, three HTML round trips, CLI parity, offline voting, save/restore and reveal. Zero external requests.');

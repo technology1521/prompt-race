@@ -1,0 +1,28 @@
+{
+  "name": "Check fragments",
+  "cases": [
+    {
+      "id": "refund-window",
+      "prompt": "Return JSON with days set to 30 and a short return policy in reply.",
+      "checks": [
+        {"contains": "30 days"}
+      ]
+    },
+    {
+      "id": "queue-status",
+      "prompt": "Return JSON with minutes set to 8 and an estimate in reply. Avoid promising a wait time.",
+      "checks": [
+        {"contains": "8 minutes"},
+        {"excludes": "guarantee", "ignoreCase": true}
+      ]
+    },
+    {
+      "id": "line-items",
+      "prompt": "Return JSON with items in order. One blue pencil, then two green pens. Use name and qty.",
+      "checks": [
+        {"pointer": "/items/0/name", "is": "blue pencil"},
+        {"pointer": "/items/1/qty", "is": 2}
+      ]
+    }
+  ]
+}

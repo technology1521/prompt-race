@@ -1,0 +1,29 @@
+{
+  "name": "Check the facts",
+  "cases": [
+    {
+      "id": "refund-window",
+      "prompt": "Return JSON with days set to 30 and a short return policy in reply.",
+      "checks": [
+        {"pointer": "/days", "is": 30}
+      ]
+    },
+    {
+      "id": "queue-status",
+      "prompt": "Return JSON with minutes set to 8 and an estimate in reply. Avoid promising a wait time.",
+      "checks": [
+        {"pointer": "/minutes", "is": 8}
+      ]
+    },
+    {
+      "id": "line-items",
+      "prompt": "Return JSON with items in order. One blue pencil, then two green pens. Use name and qty.",
+      "checks": [
+        {"pointer": "/items/0/name", "is": "blue pencil"},
+        {"pointer": "/items/0/qty", "is": 1},
+        {"pointer": "/items/1/name", "is": "green pen"},
+        {"pointer": "/items/1/qty", "is": 2}
+      ]
+    }
+  ]
+}

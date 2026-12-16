@@ -7,6 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Prompt Race</title>
 <style>{{css}}</style>
+{{checkStyle}}
 </head>
 <body>
 <header>
@@ -42,6 +43,7 @@
       <select id="run"></select>
     </label>
   </div>
+  {{checkLab}}
   <section id="summary" aria-live="polite">
     <table>
       <thead><tr>
@@ -195,6 +197,7 @@
 </dialog>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
 <script id="data" type="application/json">{{data}}</script>
+{{checkScript}}
 <script id="app">{{app}}</script>
 </body>
 </html>

@@ -1,0 +1,49 @@
+.checking .choose, .checking #summary, .checking #coverage { display: none }
+.checking .intro { margin: 26px 0 20px }
+.checking h1 { font-size: clamp(35px, 4.3vw, 53px); line-height: 1.12 }
+#checkLab { --shade: #e6ebe2; border-block: 2px solid var(--ink) }
+.check-controls { display: grid; grid-template-columns: 1fr 1fr minmax(115px, .46fr); gap: 30px; align-items: center; padding: 18px 0 }
+.check-controls fieldset { margin: 0; border: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px }
+.check-controls legend { margin-bottom: 7px; padding: 0 }
+.check-controls button { min-height: 44px; border-radius: 6px; background: var(--shade); font-weight: 650; padding: 6px 8px; line-height: 1.25 }
+.check-controls button[aria-pressed=true] { background: var(--ink); color: var(--white) }
+.check-controls button[aria-pressed=false]:hover, .check-row:hover { background: #dbece4 }
+#checkScore { display: grid; align-content: center; text-align: center; padding: 9px; background: #ffe2ba; border-radius: 6px; color: #412e17 }
+#checkScore span { font-weight: 650; font-size: 14px }
+#checkScore strong { font: bold 33px/1.25 var(--mono); letter-spacing: -.07em }
+#checkRows { background: var(--white); border: 1px solid var(--line); border-radius: 7px }
+.check-row { width: 100%; display: grid; align-items: center; text-align: left; gap: 10px 20px; grid-template-columns: 82px minmax(326px,.95fr) 1.4fr auto; padding: 14px 18px; font-size: 16px; overflow-wrap: anywhere }
+.check-row + .check-row { border-top: 1px solid var(--line) }
+.check-fields, .check-fields > span { display: grid; gap: 5px }
+.check-fields > span { grid-template-columns: 128px auto; align-items: center }
+.check-fields code, .check-fields b { font: 15px/1.45 var(--mono) }
+.check-fields b { font-weight: 700 }
+.check-reason { color: #374445; font-size: 15px }
+.check-jump { font-size: 22px; color: var(--mint) }
+.check-foot { display: flex; align-items: center; justify-content: space-between; gap: 5px 16px; padding: 9px 0; font-size: 14px; color: var(--dull) }
+#leaveChecks { min-height: 42px; color: var(--mint); text-decoration: underline; text-underline-offset: 4px; font-weight: 650; flex: none }
+@media (max-width: 900px) {
+  .check-controls { gap: 10px }
+  .check-row { grid-template-columns: 70px 1fr auto; padding: 12px 14px; gap: 4px 14px }
+  .check-reason { grid-row: 2; grid-column: 2 }
+  .check-jump { grid-row: 1 / 3; grid-column: 3 }
+}
+@media (max-width: 700px) {
+  .check-controls { grid-template-columns: 1fr 1fr; padding: 12px 0 }
+  #checkScore { grid-column: 1/-1; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 5px }
+  #checkScore strong { font-size: 25px }
+  .check-controls fieldset { grid-template-columns: 1fr }
+  .check-controls button { font-size: 14px; padding: 5px; min-height: 42px }
+  .check-foot { display: block; padding-bottom: 0 }
+  #leaveChecks { padding: 0 }
+}
+@media (max-width: 540px) {
+  .checking .intro { margin: 15px 0 }
+  .checking h1 { font-size: clamp(28px,7.1vw,35px) }
+  .check-row { padding: 12px 10px; font-size: 14px; grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px }
+  .check-row > b { grid-row: 1; grid-column: 2; align-self: start }
+  .check-reason { grid-column: 1/-1; font-size: 14px }
+  .check-jump { display: none }
+  .check-fields > span { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 0 }
+  .check-fields code, .check-fields b { font-size: 13px }
+}

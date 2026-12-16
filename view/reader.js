@@ -4,6 +4,7 @@
   const original = JSON.parse($('data').textContent);
   const cleanPage = document.documentElement.cloneNode(true);
   cleanPage.querySelector('#data').textContent = '';
+  cleanPage.querySelectorAll('[data-check-lab]').forEach(node => node.remove());
   let report, suite, runs, comparisons, gate, demo, baseline, textMode;
   const dictionary = {
     ...importLabels,
@@ -61,7 +62,7 @@
     $('language').textContent = chinese ? 'English' : '中文';
     $('sample').hidden = !demo;
     $('projectLink').hidden = !demo;
-    const title = textMode ? t('textTitle') : suite.name;
+    const title = checkLab?.render(report) || (textMode ? t('textTitle') : suite.name);
     document.title = title + ' · Prompt Race';
     $('suite').textContent = title;
     $('score').textContent = t(textMode ? 'present' : 'score');
@@ -348,12 +349,13 @@
     groups = textMode ? ['changed', 'missing', 'identical'] :
       ['regression', 'improved', 'missing', 'failed', 'passed'];
     choice = 0;
-    selected = 0;
+    const checking = checkLab?.report === next;
+    if (!checking || selected < 0) selected = 0;
     $('run').replaceChildren(...comparisons.map(({ name }, i) => new Option(name, String(i))));
     $('run').disabled = comparisons.length < 2;
     $('filter').replaceChildren();
     $('find').value = '';
-    $('session').hidden = next === original;
+    $('session').hidden = next === original || checking;
     $('saveNote').textContent = '';
     translate();
     if (!initial) {
@@ -382,7 +384,13 @@
     if (location.hash === '#blind-zh' && !chinese) toggleLanguage();
     blindUI.example();
   }
-  display(original, true);
+  let checkLab;
+  if (original.demo && $('checkLab') && ['#checks', '#checks-zh'].includes(location.hash)) {
+    chinese = location.hash === '#checks-zh';
+    checkLab = installCheckLab({ $, el, t, display, restore: () => display(original),
+      inspect: i => $('track').children[i].click() });
+    checkLab.run();
+  } else display(original, true);
   window.addEventListener('hashchange', openLinkedExample);
   openLinkedExample();
 })();

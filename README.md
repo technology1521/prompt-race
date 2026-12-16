@@ -8,6 +8,8 @@ Prompt Race compares saved LLM answers check by check. Find the exact case that 
 
 ![The offline diff highlights the 30-day promise changing to 14 days, even as both runs score 6/8](docs/preview.png)
 
+**[How did three wrong answers get 3/3?](https://technology1521.github.io/prompt-race/#checks)** `130 days` contains `30 days`. Switch to **Field checks** and rescore the same answers. [Run the experiment locally](examples/check-the-checks/)
+
 ## Compare two files in your browser
 
 Open [docs/index.html](docs/index.html) after downloading the project. This single HTML file works offline. Select **Compare JSONL** and try **Try example → Compare**, or use your own saved answers.
@@ -60,6 +62,8 @@ With Node.js 22 or newer, generate a fresh report from the repository root. No i
 ```sh
 node race.mjs demo --html report.html
 ```
+
+The demo lists regressions and exits 0 by default. Run `node race.mjs demo --fail-on regression` separately to get exit 1 for the same regressions. File comparisons use this policy by default.
 
 Open `report.html`. Use the colored case strip to jump to a change. Search prompts, case IDs or answers in the selected pair. The language switch changes the interface and leaves your saved text intact.
 

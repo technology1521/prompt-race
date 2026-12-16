@@ -8,6 +8,8 @@
 
 ![两组回答的通过数相同，离线报告高亮了从 30 天变成 14 天的退货条款](docs/preview.png)
 
+**[三条都答错，为什么得了 3/3？](https://technology1521.github.io/prompt-race/#checks-zh)** `130 days` 包含 `30 days`。点开实验，切换「字段检查」再看同一批回答。[下载源码后的复现步骤](examples/check-the-checks/README.zh-CN.md)
+
 ## 用浏览器对比两份文件
 
 下载仓库后双击 [docs/index.html](docs/index.html)，右上角切换到「中文」。只需这一个 HTML 文件就能离线操作。点击「对比 JSONL」，可以先点「填入示例」和「开始对比」，也可以用自己的回答。
@@ -60,6 +62,8 @@ A、B 对应最初导入的两组回答。分母是**全部 4 题**，A 和 B �
 ```sh
 node race.mjs demo --lang zh --html report.html
 ```
+
+演示模式会列出回归，默认退出码为 0。单独运行 `node race.mjs demo --lang zh --fail-on regression`，相同的回归会让进程以 1 退出。用自己的文件做比较时，默认就会检查回归。
 
 双击打开 `report.html`，点彩色编号可以跳到具体用例。搜索框可查找当前两组的回答、用例 ID 和提示词。换语言只会切换界面，原始记录保持原样。
 
