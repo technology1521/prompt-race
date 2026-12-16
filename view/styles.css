@@ -27,9 +27,9 @@ header { background: var(--ink); color: var(--white) }
 .edition { color: #d1d8d3; border-left: 1px solid #757e7b; padding-left: 21px; font-size: 14px }
 .sample { margin-left: auto; color: #fed3b1; font: 12px var(--mono); text-transform: uppercase; letter-spacing: 1px }
 .sample::before { content: '◈'; margin-right: 6px }
-#language { border: 1px solid #737e7b; padding: 6px 13px; border-radius: 5px; font-size: 14px }
+#language, #openBlind { border: 1px solid #737e7b; padding: 6px 13px; border-radius: 5px; font-size: 14px; white-space: nowrap }
 .sample[hidden] + button { margin-left: auto }
-#language:hover { background: #3e4845 }
+#language:hover, #openBlind:hover { background: #3e4845 }
 .intro { justify-content: space-between; align-items: flex-end; gap: 22px; margin: 31px 0 22px }
 .micro, th, .cap, .type { font: bold 12px/1.35 var(--mono); text-transform: uppercase; letter-spacing: 1.05px; color: var(--dull) }
 h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
@@ -213,7 +213,7 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
 #importError:not(:empty) { color: var(--red); margin-top: 10px; font-weight: 600 }
 .import-actions { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line) }
 #compareFiles { margin-left: auto; padding-inline: 24px }
-@media (max-width: 830px) {
+@media (max-width: 1010px) {
   .edition { display: none }
   .mast { gap: 12px }
 }
@@ -221,9 +221,9 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
   .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; gap: 8px 12px }
   .mast .brand { grid-column: 1; grid-row: 1 }
   #language { grid-column: 2; grid-row: 1; justify-self: end }
-  #sample { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px }
-  #openFiles { grid-column: 2; grid-row: 2; white-space: nowrap }
-  #sample[hidden] + #openFiles { grid-column: 1 / -1; margin: 0 }
+  #sample { display: none }
+  #openFiles, #sample[hidden] + #openFiles { grid-column: 1; grid-row: 2; white-space: nowrap; margin: 0 }
+  #openBlind { grid-column: 2; grid-row: 2 }
   #importer { padding: 14px }
   #importer h2 { font-size: 23px }
   .editors { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 15px }
@@ -244,5 +244,73 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
   #importer .import-heading { gap: 4px }
 }
 @media print {
-  #session:not([hidden]), #openFiles, #importer { display: none }
+  #session:not([hidden]), #openFiles, #openBlind, #importer { display: none }
+}
+
+#blindTools:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 }
+#blindTools button { color: var(--mint); background: #e7f4eb }
+#judge {
+  width: min(1020px, 96%); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 0;
+  background: var(--paper); color: var(--ink); border: 0; border-radius: 12px
+}
+#judge::backdrop { background: #10201e }
+body:has(#judge[open]) > :is(header, main) { display: none }
+.review-bar, .review-heading, .review-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.review-bar { padding: 12px 28px; background: var(--ink); color: var(--white) }
+.review-bar strong { font-size: 19px; letter-spacing: -.7px }
+.review-bar .micro { color: #ffc49f; margin-left: 8px }
+.review-bar .light { color: var(--ink); padding: 6px 10px }
+#reviewLanguage { margin-left: auto }
+.review-sheet { padding: 22px 28px 24px }
+.review-heading { justify-content: space-between }
+#reviewTitle { font-size: clamp(26px, 4.5vw, 39px); outline: none }
+#reviewProgress { width: 100%; height: 7px; accent-color: var(--mint) }
+#reviewIntro, #reviewPrivacy, #reviewKeys { color: var(--dull); font-size: 14px; margin-top: 5px }
+.review-nav { margin-block: 17px 12px }
+#reviewJump { max-width: 100%; padding: 8px 9px; font: 14px var(--mono); text-overflow: ellipsis }
+#reviewStatus { margin-left: auto; color: var(--mint); font-weight: 650; overflow-wrap: anywhere }
+#reviewPrompt { font-size: 18px; font-weight: 600; white-space: pre-wrap; max-height: 28vh; overflow-y: auto }
+.review-output { padding: 16px; border: 1px solid #bcc7bc; border-radius: 8px; background: var(--white); min-height: 134px }
+.review-output.picked { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint) }
+.review-output b { display: block; overflow-wrap: anywhere; margin-bottom: 10px; color: var(--mint); text-transform: none }
+.review-output p { white-space: pre-wrap; font-size: 17px; line-height: 1.6; max-height: 42vh; overflow-y: auto }
+#noteBox { font-weight: 600; font-size: 14px; color: var(--dull) }
+#reviewNote { min-height: 58px; height: 58px; margin-top: 5px; padding: 7px 10px; font-family: var(--sans); background: var(--white) }
+#voteButtons:not([hidden]), #reviewTotals:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 15px }
+#voteButtons button { min-height: 46px; background: var(--ink); color: var(--white); border-radius: 5px; font-weight: 600 }
+#voteButtons button:hover, #voteButtons button[aria-pressed=true] { background: var(--mint) }
+#voteButtons kbd { color: #f7be9d; margin-right: 9px; font-family: var(--mono) }
+#reviewTotals > div { display: grid; align-content: space-between; gap: 4px; background: #e0eee5; padding: 10px 13px; border-radius: 7px }
+#reviewTotals > div:nth-child(n+3) { background: #e6e7df }
+#reviewTotals span { font-size: 14px; overflow-wrap: anywhere }
+#reviewTotals strong { font: bold 25px var(--mono) }
+.review-actions { border-top: 1px solid #b7c3b8; padding-top: 14px; margin-top: 15px; justify-content: space-between }
+#reviewNotice:not(:empty) { margin-top: 6px; font-size: 14px; font-weight: 600 }
+@media (max-width: 760px) {
+  .sample { display: none }
+  #openFiles { margin-left: auto }
+  .review-sheet, .review-bar { padding: 12px 14px }
+  #voteButtons:not([hidden]), #reviewTotals:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px }
+  .review-nav { gap: 6px }
+  #reviewJump { flex: 1; width: 0 }
+  #reviewStatus { flex-basis: 100%; margin: 3px 0 0 }
+}
+@media (max-width: 640px) {
+  #openFiles { margin: 0 }
+  #judge { width: 100%; min-height: 100vh; min-height: 100dvh; max-height: 100vh; max-height: 100dvh; border-radius: 0 }
+  .review-bar { gap: 7px }
+  .review-bar .micro { display: none }
+  #judge .light, #judge .primary { font-size: 13px; padding: 8px 9px }
+  .review-nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px }
+  #reviewJump { width: 100%; grid-row: 1; grid-column: 1 / -1 }
+  #reviewStatus { grid-column: 1 / -1 }
+  .review-output { padding: 11px; min-height: 0 }
+  .review-output p, #reviewPrompt { font-size: 16px }
+  #judge .pair { padding: 12px 0; gap: 8px }
+  #voteButtons kbd { display: none }
+  #reviewKeys { display: none }
+}
+@media (max-width: 355px) {
+  .review-bar strong { font-size: 16px }
+  #reviewLanguage, #reviewClose { padding: 6px }
 }

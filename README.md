@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[Compare JSONL in your browser](https://technology1521.github.io/prompt-race/)** · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
+**[Compare JSONL](https://technology1521.github.io/prompt-race/)** · **[Try a blind review](https://technology1521.github.io/prompt-race/#blind)** · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
 
 **Two runs scored 6/8. One of them quietly cut the refund window from 30 days to 14.**
 
@@ -18,6 +18,19 @@ Open [docs/index.html](docs/index.html) after downloading the project. This sing
 4. **Save HTML** keeps an interactive offline report. **Save JSON** exports the full comparison, including rows hidden by filters. Both contain the current text. **Restore original** clears the import and returns to the report you opened.
 
 Files stay in your browser. The importer accepts two nonempty UTF-8 runs, with up to 5 MiB per input and 5,000 distinct case IDs in total. A format error highlights the affected line. **Esc** closes the editor and retains your draft in this tab. **Clear** empties the draft. Use the CLI for larger suites or multiple candidates.
+
+## Pick a favorite before you see the names
+
+[Review four sample pairs](https://technology1521.github.io/prompt-race/#blind) or choose **Blind review → Try 4 cases** in the offline report. In one pair a courier promises Friday delivery. Which answer would you send to a customer?
+
+![A question and two shuffled answers with four voting options in the offline viewer](docs/blind.png)
+
+1. For your own review, open **Blind review** and load two JSONL files such as [judge-a](examples/judge-a.jsonl) and [judge-b](examples/judge-b.jsonl). Use the same unique IDs in both files. Order can differ. In this mode each row can include a `prompt` string, for example `{"id":"a","prompt":"When?","output":"Friday."}`. An optional suite can supply prompts for the same IDs. All supplied prompts for an ID must match exactly.
+2. Choose **Start review**. For each pair, add an optional note, then pick **Prefer left**, **Prefer right**, **Tie** or **Skip** with buttons or keys **1–4**. The next unreviewed pair opens automatically. Use **← / →** or the case list to revise a decision. The viewer balances left and right positions across the batch and keeps them fixed throughout the session.
+3. **Save progress** downloads a complete JSON file. Resume with **Blind review → Open review JSON**. This restores the saved pairs, position, votes and notes independently of any files currently in the editor. Nothing is automatically saved between visits.
+4. After every pair has a decision, **Lock & reveal** shows the original names, wins, ties and skips. **Save results** adds the winning run for each case and the totals. Reopen the results to audit any vote. Ties and skips give neither run a win.
+
+The voting screen hides file names, case IDs, metrics and checks. Remove any identifying text from the prompts and answers yourself. Review files contain both names, the text, side assignments and notes in plain text. Their SHA-256 checksum catches accidental edits. Anyone with the file can read or change it. Use a browser with Web Crypto over HTTPS or a local file. Each review accepts up to 5,000 pairs, 5 MiB per input, and up to 48 MiB when reopening a review JSON.
 
 ## Try the CLI
 

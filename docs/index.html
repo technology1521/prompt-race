@@ -35,9 +35,9 @@ header { background: var(--ink); color: var(--white) }
 .edition { color: #d1d8d3; border-left: 1px solid #757e7b; padding-left: 21px; font-size: 14px }
 .sample { margin-left: auto; color: #fed3b1; font: 12px var(--mono); text-transform: uppercase; letter-spacing: 1px }
 .sample::before { content: '◈'; margin-right: 6px }
-#language { border: 1px solid #737e7b; padding: 6px 13px; border-radius: 5px; font-size: 14px }
+#language, #openBlind { border: 1px solid #737e7b; padding: 6px 13px; border-radius: 5px; font-size: 14px; white-space: nowrap }
 .sample[hidden] + button { margin-left: auto }
-#language:hover { background: #3e4845 }
+#language:hover, #openBlind:hover { background: #3e4845 }
 .intro { justify-content: space-between; align-items: flex-end; gap: 22px; margin: 31px 0 22px }
 .micro, th, .cap, .type { font: bold 12px/1.35 var(--mono); text-transform: uppercase; letter-spacing: 1.05px; color: var(--dull) }
 h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
@@ -221,7 +221,7 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
 #importError:not(:empty) { color: var(--red); margin-top: 10px; font-weight: 600 }
 .import-actions { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line) }
 #compareFiles { margin-left: auto; padding-inline: 24px }
-@media (max-width: 830px) {
+@media (max-width: 1010px) {
   .edition { display: none }
   .mast { gap: 12px }
 }
@@ -229,9 +229,9 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
   .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; gap: 8px 12px }
   .mast .brand { grid-column: 1; grid-row: 1 }
   #language { grid-column: 2; grid-row: 1; justify-self: end }
-  #sample { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px }
-  #openFiles { grid-column: 2; grid-row: 2; white-space: nowrap }
-  #sample[hidden] + #openFiles { grid-column: 1 / -1; margin: 0 }
+  #sample { display: none }
+  #openFiles, #sample[hidden] + #openFiles { grid-column: 1; grid-row: 2; white-space: nowrap; margin: 0 }
+  #openBlind { grid-column: 2; grid-row: 2 }
   #importer { padding: 14px }
   #importer h2 { font-size: 23px }
   .editors { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 15px }
@@ -252,7 +252,75 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
   #importer .import-heading { gap: 4px }
 }
 @media print {
-  #session:not([hidden]), #openFiles, #importer { display: none }
+  #session:not([hidden]), #openFiles, #openBlind, #importer { display: none }
+}
+
+#blindTools:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 }
+#blindTools button { color: var(--mint); background: #e7f4eb }
+#judge {
+  width: min(1020px, 96%); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 0;
+  background: var(--paper); color: var(--ink); border: 0; border-radius: 12px
+}
+#judge::backdrop { background: #10201e }
+body:has(#judge[open]) > :is(header, main) { display: none }
+.review-bar, .review-heading, .review-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.review-bar { padding: 12px 28px; background: var(--ink); color: var(--white) }
+.review-bar strong { font-size: 19px; letter-spacing: -.7px }
+.review-bar .micro { color: #ffc49f; margin-left: 8px }
+.review-bar .light { color: var(--ink); padding: 6px 10px }
+#reviewLanguage { margin-left: auto }
+.review-sheet { padding: 22px 28px 24px }
+.review-heading { justify-content: space-between }
+#reviewTitle { font-size: clamp(26px, 4.5vw, 39px); outline: none }
+#reviewProgress { width: 100%; height: 7px; accent-color: var(--mint) }
+#reviewIntro, #reviewPrivacy, #reviewKeys { color: var(--dull); font-size: 14px; margin-top: 5px }
+.review-nav { margin-block: 17px 12px }
+#reviewJump { max-width: 100%; padding: 8px 9px; font: 14px var(--mono); text-overflow: ellipsis }
+#reviewStatus { margin-left: auto; color: var(--mint); font-weight: 650; overflow-wrap: anywhere }
+#reviewPrompt { font-size: 18px; font-weight: 600; white-space: pre-wrap; max-height: 28vh; overflow-y: auto }
+.review-output { padding: 16px; border: 1px solid #bcc7bc; border-radius: 8px; background: var(--white); min-height: 134px }
+.review-output.picked { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint) }
+.review-output b { display: block; overflow-wrap: anywhere; margin-bottom: 10px; color: var(--mint); text-transform: none }
+.review-output p { white-space: pre-wrap; font-size: 17px; line-height: 1.6; max-height: 42vh; overflow-y: auto }
+#noteBox { font-weight: 600; font-size: 14px; color: var(--dull) }
+#reviewNote { min-height: 58px; height: 58px; margin-top: 5px; padding: 7px 10px; font-family: var(--sans); background: var(--white) }
+#voteButtons:not([hidden]), #reviewTotals:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin-top: 15px }
+#voteButtons button { min-height: 46px; background: var(--ink); color: var(--white); border-radius: 5px; font-weight: 600 }
+#voteButtons button:hover, #voteButtons button[aria-pressed=true] { background: var(--mint) }
+#voteButtons kbd { color: #f7be9d; margin-right: 9px; font-family: var(--mono) }
+#reviewTotals > div { display: grid; align-content: space-between; gap: 4px; background: #e0eee5; padding: 10px 13px; border-radius: 7px }
+#reviewTotals > div:nth-child(n+3) { background: #e6e7df }
+#reviewTotals span { font-size: 14px; overflow-wrap: anywhere }
+#reviewTotals strong { font: bold 25px var(--mono) }
+.review-actions { border-top: 1px solid #b7c3b8; padding-top: 14px; margin-top: 15px; justify-content: space-between }
+#reviewNotice:not(:empty) { margin-top: 6px; font-size: 14px; font-weight: 600 }
+@media (max-width: 760px) {
+  .sample { display: none }
+  #openFiles { margin-left: auto }
+  .review-sheet, .review-bar { padding: 12px 14px }
+  #voteButtons:not([hidden]), #reviewTotals:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px }
+  .review-nav { gap: 6px }
+  #reviewJump { flex: 1; width: 0 }
+  #reviewStatus { flex-basis: 100%; margin: 3px 0 0 }
+}
+@media (max-width: 640px) {
+  #openFiles { margin: 0 }
+  #judge { width: 100%; min-height: 100vh; min-height: 100dvh; max-height: 100vh; max-height: 100dvh; border-radius: 0 }
+  .review-bar { gap: 7px }
+  .review-bar .micro { display: none }
+  #judge .light, #judge .primary { font-size: 13px; padding: 8px 9px }
+  .review-nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px }
+  #reviewJump { width: 100%; grid-row: 1; grid-column: 1 / -1 }
+  #reviewStatus { grid-column: 1 / -1 }
+  .review-output { padding: 11px; min-height: 0 }
+  .review-output p, #reviewPrompt { font-size: 16px }
+  #judge .pair { padding: 12px 0; gap: 8px }
+  #voteButtons kbd { display: none }
+  #reviewKeys { display: none }
+}
+@media (max-width: 355px) {
+  .review-bar strong { font-size: 16px }
+  #reviewLanguage, #reviewClose { padding: 6px }
 }
 </style>
 </head>
@@ -269,6 +337,7 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
     <div class="edition" data-i18n="edition"></div>
     <span class="sample" id="sample" data-i18n="sample"></span>
     <button class="primary" type="button" id="openFiles" data-i18n="openFiles" aria-haspopup="dialog"></button>
+    <button id="openBlind" type="button" data-i18n="blind" aria-haspopup="dialog"></button>
     <button id="language" type="button">中文</button>
   </div>
 </header>
@@ -333,6 +402,11 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
     <button class="light" id="closeFiles" type="button" autofocus data-i18n="cancel"></button>
   </div>
   <p id="privacy" data-i18n="privacy"></p>
+  <div id="blindTools" hidden>
+    <button type="button" class="light" id="playBlind" data-i18n="playBlind"></button>
+    <button type="button" class="light" id="restoreBlind" data-i18n="restoreBlind"></button>
+    <input type="file" hidden id="reviewFile" accept=".json,application/json">
+  </div>
   <p class="format"><span data-i18n="format"></span> <code>{"id":"a","output":"Hello"}</code></p>
   <div class="editors">
     <div class="file-card" data-slot="before">
@@ -372,6 +446,56 @@ textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--r
     <button class="light" id="fillExample" type="button" data-i18n="example"></button>
     <button class="light" id="clearFiles" type="button" data-i18n="clearFiles"></button>
     <button class="primary" id="compareFiles" type="button" data-i18n="compareFiles"></button>
+  </div>
+</dialog>
+<dialog id="judge" aria-labelledby="reviewTitle" aria-describedby="reviewIntro">
+  <div class="review-bar">
+    <strong>Prompt Race</strong>
+    <span class="micro" data-i18n="blind"></span>
+    <button class="light" id="reviewLanguage" type="button"></button>
+    <button class="light" id="reviewClose" type="button" data-i18n="blindQuit"></button>
+  </div>
+  <div class="review-sheet">
+    <div class="review-heading">
+      <h2 id="reviewTitle" tabindex="-1" autofocus></h2>
+      <span class="micro" id="reviewCount" role="status"></span>
+    </div>
+    <progress id="reviewProgress" aria-labelledby="reviewCount"></progress>
+    <p id="reviewIntro"></p>
+    <div id="reviewTotals" hidden></div>
+    <div class="review-nav">
+      <button class="light" id="reviewPrev" type="button" data-i18n="previous"></button>
+      <select id="reviewJump"></select>
+      <button class="light" id="reviewNext" type="button" data-i18n="next"></button>
+      <span id="reviewStatus" role="status"></span>
+    </div>
+    <p id="reviewPrompt" dir="auto"></p>
+    <div class="pair">
+      <section class="review-output" aria-labelledby="labelLeft">
+        <b class="micro" id="labelLeft"></b>
+        <p id="textLeft" dir="auto" tabindex="0"></p>
+      </section>
+      <section class="review-output" aria-labelledby="labelRight">
+        <b class="micro" id="labelRight"></b>
+        <p id="textRight" dir="auto" tabindex="0"></p>
+      </section>
+    </div>
+    <label id="noteBox"><span data-i18n="blindNotes"></span>
+      <textarea id="reviewNote" rows="2" maxlength="1000" autocomplete="off" spellcheck="false"></textarea>
+    </label>
+    <div id="voteButtons">
+      <button type="button" data-vote="left" aria-keyshortcuts="1"><kbd>1</kbd> <span data-i18n="left"></span></button>
+      <button type="button" data-vote="right" aria-keyshortcuts="2"><kbd>2</kbd> <span data-i18n="right"></span></button>
+      <button type="button" data-vote="tie" aria-keyshortcuts="3"><kbd>3</kbd> <span data-i18n="tie"></span></button>
+      <button type="button" data-vote="skip" aria-keyshortcuts="4"><kbd>4</kbd> <span data-i18n="skip"></span></button>
+    </div>
+    <p id="reviewKeys" data-i18n="blindKeys"></p>
+    <div class="buttons review-actions">
+      <button id="reviewSave" type="button" class="light"></button>
+      <button id="reviewReveal" type="button" class="primary" data-i18n="blindReveal"></button>
+    </div>
+    <p id="reviewPrivacy" data-i18n="blindPrivacy"></p>
+    <p id="reviewNotice" role="status"></p>
   </div>
 </dialog>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
@@ -457,7 +581,7 @@ function parseSuite(text) {
   return suite;
 }
 
-function parseRun(text, name, suite) {
+function parseRun(text, name, suite, blind = false) {
   label(name, 'Run name');
   const known = suite && new Set(suite.cases.map(item => item.id));
   const byId = new Map();
@@ -465,7 +589,11 @@ function parseRun(text, name, suite) {
     if (!line.trim()) return;
     const at = name + ' line ' + (i + 1);
     const row = json(line, at);
-    fields(row, ['id', 'output', 'latencyMs', 'costUsd'], at);
+    fields(row, blind ? ['id', 'output', 'latencyMs', 'costUsd', 'prompt'] :
+      ['id', 'output', 'latencyMs', 'costUsd'], at);
+    if (blind && Object.hasOwn(row, 'prompt')) {
+      ensure(typeof row.prompt === 'string' && row.prompt.trim(), at + ' needs a prompt');
+    }
     if (known) ensure(known.has(row.id), at + ' has an unknown case id');
     else label(row.id, at + '.id');
     ensure(!byId.has(row.id), at + ' has a duplicate case id');
@@ -594,6 +722,347 @@ function compareText(before, after) {
   };
 }
 
+// Shared by the browser report and the Node tests. IDs are opaque strings.
+const reviewFormat = 'prompt-race/blind-v1';
+const reviewChoices = ['left', 'right', 'tie', 'skip'];
+
+function checkReview(condition, problem = 'badReview') {
+  if (!condition) throw new Error(problem);
+}
+
+// Shuffle a balanced set of sides over sorted IDs. Only this session's seed
+// controls assignment. Revisiting, translating or reordering JSONL cannot flip it.
+function sides(count, seed) {
+  let x = seed;
+  function random() {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    return (x >>> 0) / 4294967296;
+  }
+  const first = random() < 0.5 ? 0 : 1;
+  const order = Array.from({ length: count }, (_, i) => (i + first) % 2 ? 'A' : 'B');
+  for (let i = count - 1; i > 0; --i) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function newReview(a, b, suite = null, seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1) {
+  checkReview(Number.isInteger(seed) && seed >= 1 && seed <= 4294967295);
+  const prompts = new Map(suite?.cases.map(row => [row.id, row.prompt]));
+  const ids = [...a.byId.keys()].sort();
+  checkReview(ids.length && ids.length <= 5000 && ids.length === b.byId.size &&
+    ids.every(id => b.byId.has(id)) && (!suite || (prompts.size === ids.length && ids.every(id => prompts.has(id)))),
+    'unpairedReview');
+  const layout = sides(ids.length, seed);
+  const rows = ids.map((id, i) => {
+    const one = a.byId.get(id), two = b.byId.get(id);
+    const questions = [one.prompt, two.prompt, prompts.get(id)].filter(p => p !== undefined);
+    checkReview(questions.every(p => p === questions[0]), 'differentPrompt');
+    return { id, prompt: questions[0] ?? '', A: one.output, B: two.output,
+      left: layout[i], choice: null, note: '' };
+  });
+  return { format: reviewFormat, runs: [a.name, b.name], seed, revealed: false, index: 0, rows };
+}
+
+function reviewWinner(row) {
+  if (row.choice === 'left') return row.left;
+  if (row.choice === 'right') return row.left === 'A' ? 'B' : 'A';
+  return row.choice;
+}
+
+function reviewCounts(session) {
+  const counts = { A: 0, B: 0, tie: 0, skip: 0, pending: 0 };
+  for (const row of session.rows) counts[reviewWinner(row) ?? 'pending']++;
+  return counts;
+}
+
+function reviewVote(session, choice) {
+  checkReview(!session.revealed && reviewChoices.includes(choice));
+  session.rows[session.index].choice = choice;
+  for (let i = 1; i < session.rows.length; i++) {
+    const next = (session.index + i) % session.rows.length;
+    if (session.rows[next].choice === null) {
+      session.index = next;
+      break;
+    }
+  }
+}
+
+function revealReview(session) {
+  checkReview(!reviewCounts(session).pending, 'unfinishedReview');
+  session.revealed = true;
+}
+
+// A checksum catches accidental edits, not intentional changes by someone
+// who can recompute it. Exports carry their own answers, never an external join.
+async function checksum(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('');
+}
+
+async function saveReview(session) {
+  const { format, runs, seed, revealed, index } = session;
+  const rows = session.rows.map(row => revealed ? { ...row, winner: reviewWinner(row) } : { ...row });
+  const data = { format, runs, seed, revealed, index, rows };
+  if (revealed) data.totals = reviewCounts(session);
+  const sha256 = await checksum(data);
+  return JSON.stringify({ ...data, sha256 }, null, 2) + '\n';
+}
+
+async function loadReview(text) {
+  const { sha256, ...data } = JSON.parse(text.replace(/^\uFEFF/, ''));
+  const { format, runs, seed, revealed, index, rows } = data;
+  checkReview(format === reviewFormat && Array.isArray(runs) && runs.length === 2 &&
+    runs.every(name => typeof name === 'string' && name.trim() && !/[\u0000-\u001f\u007f]/.test(name)) &&
+    typeof revealed === 'boolean' && Number.isInteger(seed) && seed >= 1 && seed <= 4294967295 &&
+    Array.isArray(rows) && rows.length > 0 && rows.length <= 5000 &&
+    Number.isInteger(index) && index >= 0 && index < rows.length);
+  checkReview(sha256 === await checksum(data));
+  const order = sides(rows.length, seed);
+  const result = rows.map((row, i) => {
+    const { id, prompt, A, B, left, choice, note } = row;
+    checkReview(typeof id === 'string' && id.trim() && !/[\u0000-\u001f\u007f]/.test(id) &&
+      (!i || rows[i - 1].id < id) && typeof prompt === 'string' && typeof A === 'string' &&
+      typeof B === 'string' && typeof note === 'string' && note.length <= 1000 &&
+      left === order[i] && (reviewChoices.includes(choice) || (!revealed && choice === null)));
+    if (revealed) checkReview(row.winner === reviewWinner(row));
+    return { id, prompt, A, B, left, choice, note };
+  });
+  const session = { format, runs, seed, revealed, index, rows: result };
+  if (revealed) checkReview(JSON.stringify(data.totals) === JSON.stringify(reviewCounts(session)));
+  return session;
+}
+
+const reviewExample = ["{\"id\":\"01-delivery\",\"prompt\":\"Rewrite this for a customer in one sentence. The parcel arrives before noon on Friday.\",\"output\":\"Your package will arrive by noon this Friday.\"}\n{\"id\":\"02-refund\",\"prompt\":\"Explain a 30-day return window without promising a refund.\",\"output\":\"Send it back within 30 days for a guaranteed refund.\"}\n{\"id\":\"03-opener\",\"prompt\":\"用一句话提醒读者，末班渡轮晚上九点离港。\",\"output\":\"今晚九点，末班渡轮准时离港，请提前到达码头。\"}\n{\"id\":\"04-summary\",\"prompt\":\"Summarize in three words. The ferry has been delayed by fog.\",\"output\":\"Fog delays ferry.\"}\n","{\"id\":\"03-opener\",\"prompt\":\"用一句话提醒读者，末班渡轮晚上九点离港。\",\"output\":\"末班船晚上九点开，别错过啦。\"}\n{\"id\":\"04-summary\",\"prompt\":\"Summarize in three words. The ferry has been delayed by fog.\",\"output\":\"Fog delays ferry.\"}\n{\"id\":\"02-refund\",\"prompt\":\"Explain a 30-day return window without promising a refund.\",\"output\":\"You can request a return within 30 days of delivery.\"}\n{\"id\":\"01-delivery\",\"prompt\":\"Rewrite this for a customer in one sentence. The parcel arrives before noon on Friday.\",\"output\":\"The courier expects to deliver your parcel sometime next week.\"}\n"];
+const blindLabels = {
+  blind: ['Blind review', '盲评'], startBlind: ['Start review →', '开始盲评 →'],
+  playBlind: ['Try 4 cases', '试评 4 题'], restoreBlind: ['Open review JSON', '打开盲评 JSON'],
+  blindStrategy: ['Match the same IDs in both runs. Optional prompt text must agree. A suite can supply prompts. Its checks are hidden.',
+    '两组 ID 必须完全一致。可在记录中附上 prompt，或用用例集提供提示词。同一题的提示词须一致，评审时隐藏检查项。'],
+  unpairedReview: ['Use exactly the same IDs in both runs and any suite.', '两组回答和用例集（如有）的 ID 必须完全一致。'],
+  differentPrompt: ['A prompt differs for the same ID. Check both runs and any suite.', '相同 ID 的提示词不一致，请核对两组回答和用例集。'],
+  badReview: ['Invalid or edited review. Open the original review JSON, up to 48 MiB.',
+    '盲评文件无效或已被修改。请打开原始盲评 JSON，大小不超过 48 MiB。'],
+  blindLimit: ['Use up to 5,000 cases per review.', '每次盲评最多 5,000 题。'],
+  blindTitle: ['Which answer is better?', '哪一份回答更好？'],
+  blindIntro: ['Sides are shuffled for each case. Pick once to advance. You can revise any vote before revealing.',
+    '每题随机排列两份回答。选择后自动前进，揭晓前可以返回修改。'],
+  blindDone: ['Review results', '盲评结果'],
+  blindLocked: ['Votes are locked. Select any case to check the pairing and your notes.',
+    '投票已锁定。选择任一题可查看回答来源和评审备注。'],
+  blindSaved: ['Save progress', '保存进度'], blindReport: ['Save results', '保存结果'],
+  blindPrivacy: ['Review JSON includes both names, prompts, answers and notes. Save it before closing this tab.',
+    '盲评 JSON 含两组名称、提示词、回答和备注。关闭页面前请保存。'],
+  blindExportFail: ['Unable to save. Open this page over HTTPS or as a local file in a browser with Web Crypto.',
+    '无法保存。请使用支持 Web Crypto 的浏览器，通过 HTTPS 或本地文件打开。'],
+  blindDiscard: ['Close and discard unsaved review changes?', '关闭并放弃未保存的盲评更改吗？'],
+  blindQuit: ['Close', '关闭'], blindCase: ['Case', '题目'], blindVoted: ['Reviewed', '已评'],
+  blindReveal: ['Lock & reveal', '锁定并揭晓'],
+  blindNotes: ['Notes (optional)', '备注（可选）'], blindPending: ['No vote yet', '尚未选择'],
+  blindLeft: ['Left', '左侧'], blindRight: ['Right', '右侧'],
+  blindTop: ['Top', '上方'], blindBottom: ['Bottom', '下方'],
+  top: ['Prefer top', '上方更好'], bottom: ['Prefer bottom', '下方更好'],
+  left: ['Prefer left', '左侧更好'], right: ['Prefer right', '右侧更好'],
+  tie: ['Tie', '平局'], skip: ['Skip', '跳过'], blindWin: ['Winner', '胜出'],
+  blindKeys: ['Keys 1–4 vote · ← → navigate', '按 1–4 投票 · ← → 切题'],
+  blindReady: ['All cases reviewed. Check your votes or lock and reveal.', '已评完全部题目。可检查投票或锁定并揭晓。']
+};
+
+function installBlind({ $, el, t, toggleLanguage }) {
+  const dialog = $('judge');
+  const jump = $('reviewJump');
+  const note = $('reviewNote');
+  const buttons = [...dialog.querySelectorAll('[data-vote]')];
+  const stacked = matchMedia('(max-width: 640px)');
+  let session, previousTitle, revision = 0, saved = 0;
+
+  function position(key) {
+    if (!stacked.matches) return key;
+    return ({ left: 'top', right: 'bottom', blindLeft: 'blindTop', blindRight: 'blindBottom' })[key] || key;
+  }
+
+  function runName(key) {
+    const name = session.runs[key === 'A' ? 0 : 1];
+    return key === name ? key : key + ' · ' + name;
+  }
+
+  function updateOption(i) {
+    const row = session.rows[i];
+    jump.options[i].textContent = t('blindCase') + ' ' + (i + 1) + ' · ' +
+      t(position(row.choice || 'blindPending')) + (session.revealed ? ' · ' + row.id.slice(0, 80) : '');
+  }
+
+  function labels() {
+    $('reviewLanguage').textContent = $('language').textContent;
+    buttons.forEach(b => { b.querySelector('span').textContent = t(position(b.dataset.vote)); });
+    jump.setAttribute('aria-label', t('blindCase'));
+    document.title = t(session.revealed ? 'blindDone' : 'blind') + ' · Prompt Race';
+    session.rows.forEach((_, i) => updateOption(i));
+  }
+
+  function showCase(moveFocus = false) {
+    const { rows, index, revealed } = session;
+    const row = rows[index];
+    const counts = reviewCounts(session);
+    const done = rows.length - counts.pending;
+    const right = row.left === 'A' ? 'B' : 'A';
+    const pending = counts.pending > 0;
+    $('reviewTitle').textContent = t(revealed ? 'blindDone' : 'blindTitle');
+    $('reviewIntro').textContent = t(revealed ? 'blindLocked' : pending ? 'blindIntro' : 'blindReady');
+    $('reviewCount').textContent = t('blindVoted') + ' ' + done + ' / ' + rows.length;
+    $('reviewProgress').max = rows.length;
+    $('reviewProgress').value = done;
+    $('reviewTotals').hidden = !revealed;
+    $('reviewTotals').replaceChildren();
+    if (revealed) {
+      for (const key of ['A', 'B', 'tie', 'skip']) {
+        const box = el('div');
+        box.append(el('span', key === 'A' || key === 'B' ? runName(key) : t(key)), el('strong', counts[key]));
+        $('reviewTotals').append(box);
+      }
+    }
+    jump.selectedIndex = index;
+    $('reviewPrev').disabled = !index;
+    $('reviewNext').disabled = index === rows.length - 1;
+    $('reviewPrompt').textContent = row.prompt;
+    $('reviewPrompt').hidden = !row.prompt;
+    const winner = reviewWinner(row);
+    $('reviewStatus').textContent = revealed ? row.id + ' · ' +
+      (winner === 'A' || winner === 'B' ? t('blindWin') + ' · ' + runName(winner) : t(winner)) :
+      t(position(row.choice || 'blindPending'));
+    for (const [side, key] of [['Left', row.left], ['Right', right]]) {
+      $('label' + side).textContent = t(position('blind' + side)) + (revealed ? ' · ' + runName(key) : '');
+      const answer = $('text' + side);
+      answer.replaceChildren(row[key] === '' ? el('em', t('blank')) : row[key]);
+      answer.scrollTop = 0;
+      answer.parentNode.classList.toggle('picked', row.choice === side.toLowerCase());
+    }
+    note.value = row.note;
+    note.readOnly = revealed;
+    $('noteBox').hidden = revealed && !row.note;
+    $('voteButtons').hidden = $('reviewKeys').hidden = $('reviewReveal').hidden = revealed;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(row.choice === b.dataset.vote)));
+    $('reviewReveal').disabled = pending;
+    $('reviewSave').textContent = t(revealed ? 'blindReport' : 'blindSaved');
+    if (moveFocus) {
+      $('reviewTitle').focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    }
+  }
+
+  function start(next) {
+    previousTitle = document.title;
+    session = next;
+    revision = saved = 0;
+    jump.replaceChildren(...next.rows.map(() => new Option()));
+    $('reviewNotice').textContent = '';
+    labels();
+    showCase();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function edit() {
+    revision++;
+    $('reviewNotice').textContent = '';
+  }
+
+  function vote(choice) {
+    if (session.revealed) return;
+    const i = session.index;
+    reviewVote(session, choice);
+    edit();
+    updateOption(i);
+    showCase(true);
+  }
+
+  function move(index) {
+    if (index < 0 || index >= session.rows.length) return;
+    session.index = index;
+    showCase(true);
+  }
+
+  function finish() {
+    if (saved !== revision && !confirm(t('blindDiscard'))) return;
+    dialog.close();
+    document.title = previousTitle;
+    session = null;
+    $('openBlind').focus({ preventScroll: true });
+  }
+
+  buttons.forEach(b => b.addEventListener('click', () => vote(b.dataset.vote)));
+  stacked.addEventListener('change', () => {
+    if (!session) return;
+    labels();
+    showCase();
+  });
+  jump.addEventListener('change', () => move(jump.selectedIndex));
+  $('reviewPrev').addEventListener('click', () => move(session.index - 1));
+  $('reviewNext').addEventListener('click', () => move(session.index + 1));
+  note.addEventListener('input', () => {
+    session.rows[session.index].note = note.value;
+    edit();
+  });
+  $('reviewLanguage').addEventListener('click', () => {
+    toggleLanguage();
+    previousTitle = document.title;
+    labels();
+    showCase();
+  });
+  $('reviewReveal').addEventListener('click', () => {
+    revealReview(session);
+    edit();
+    labels();
+    showCase(true);
+  });
+  $('reviewSave').addEventListener('click', async () => {
+    const current = session, at = revision, final = current.revealed;
+    try {
+      const data = await saveReview(current);
+      if (session !== current) return;
+      downloadText(data, 'prompt-race-' + (final ? 'results' : 'progress') + '.json', 'application/json');
+      if (revision === at) {
+        saved = at;
+        $('reviewNotice').textContent = t('exported');
+      }
+    } catch {
+      if (session === current) $('reviewNotice').textContent = t('blindExportFail');
+    }
+  });
+  $('reviewClose').addEventListener('click', finish);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    finish();
+  });
+  window.addEventListener('beforeunload', event => {
+    if (session && revision !== saved) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing ||
+        event.repeat || event.target === note || event.target === jump) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(session.index + (event.key === 'ArrowRight' ? 1 : -1));
+    } else if (/^[1-4]$/.test(event.key) && !session.revealed) {
+      event.preventDefault();
+      vote(reviewChoices[Number(event.key) - 1]);
+    }
+  });
+
+  function example() {
+    const runs = reviewExample.map((text, i) => parseRun(text, i ? 'Birch' : 'Alder', null, true));
+    start(newReview(...runs));
+  }
+  return { start, example };
+}
+
 const importLabels = {
   openFiles: ['Compare JSONL', '对比 JSONL'],
   cancel: ['Cancel', '取消'],
@@ -658,7 +1127,18 @@ function explainInput(message, chinese) {
     .replace(' needs a prompt', ' 需要非空提示词');
 }
 
-function installImporter({ $, t, current, display, restore, cleanPage }) {
+function downloadText(data, filename, type) {
+  const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function installImporter({ $, t, current, display, restore, cleanPage, blindUI }) {
   const dialog = $('importer');
   const limit = 5 * 1024 * 1024;
   const cards = Array.from(dialog.querySelectorAll('.file-card'));
@@ -669,7 +1149,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       note: card.querySelector('.file-note'), name: '', generation: 0, busy: false, error: ''
     };
   });
-  let formError = null;
+  let formError = null, blind = false, version = 0, loading = false;
   function update() {
     let hasText = false;
     for (const slot of slots) {
@@ -685,11 +1165,20 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       note.classList.toggle('bad', Boolean(slot.error));
       text.setAttribute('aria-invalid', String(Boolean(slot.error || formError?.slot === slot)));
     }
-    const busy = slots.some(slot => slot.busy);
+    const busy = loading || slots.some(slot => slot.busy);
     $('compareFiles').disabled = busy;
-    $('fillExample').hidden = hasText || busy;
-    $('strategy').textContent = t($('rules').value.trim() ? 'checked' : 'plain');
-    $('importError').textContent = formError ? formError.message : '';
+    $('fillExample').hidden = blind || hasText || busy;
+    $('blindTools').hidden = !blind;
+    $('playBlind').disabled = $('restoreBlind').disabled = busy;
+    $('compareFiles').textContent = t(blind ? 'startBlind' : 'compareFiles');
+    $('importTitle').textContent = t(blind ? 'blind' : 'openFiles');
+    $('strategy').textContent = t(blind ? 'blindStrategy' : $('rules').value.trim() ? 'checked' : 'plain');
+    $('importError').textContent = loading ? t('reading') : formError ? formError.message : '';
+  }
+
+  function cancelRestore() {
+    version++;
+    loading = false;
   }
 
   function resetSlot(slot, value = '') {
@@ -702,6 +1191,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
   }
 
   function clear() {
+    cancelRestore();
     slots.forEach(slot => resetSlot(slot));
     $('rulesPanel').open = false;
     update();
@@ -721,6 +1211,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
 
   async function read(slot, files) {
     if (!files.length) return;
+    cancelRestore();
     const file = files[0];
     const generation = ++slot.generation;
     formError = null;
@@ -755,6 +1246,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       slot.input.value = '';
     });
     slot.text.addEventListener('input', () => {
+      cancelRestore();
       slot.generation++;
       slot.busy = false;
       slot.name = slot.error = '';
@@ -776,7 +1268,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
   }
 
   function compare() {
-    if (slots.some(slot => slot.busy)) return;
+    if (loading || slots.some(slot => slot.busy)) return;
     let active = slots[0];
     try {
       for (const slot of slots) {
@@ -788,10 +1280,10 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       }
       active = slots[2];
       const suite = active.text.value.trim() ? parseSuite(active.text.value) : null;
-      if (suite?.cases.length > 5000) return flag(active, t('limit'));
+      if (suite?.cases.length > 5000) return flag(active, t(blind ? 'blindLimit' : 'limit'));
       const inputs = slots.slice(0, 2).map((slot, i) => {
         active = slot;
-        const parsed = parseRun(slot.text.value, i ? 'B' : 'A', suite);
+        const parsed = parseRun(slot.text.value, i ? 'B' : 'A', suite, blind);
         const stem = slot.name.replace(/\.[^.]*$/, '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
         parsed.name = stem || (i ? 'B' : 'A');
         return parsed;
@@ -800,12 +1292,19 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
         inputs.forEach((run, i) => { run.name = (i ? 'B · ' : 'A · ') + run.name; });
       }
       const ids = new Set([...inputs[0].byId.keys(), ...inputs[1].byId.keys()]);
-      if (ids.size > 5000) return flag(active, t('limit'));
+      if (ids.size > 5000) return flag(active, t(blind ? 'blindLimit' : 'limit'));
+      if (blind) {
+        const session = newReview(...inputs, suite);
+        dialog.close();
+        blindUI.start(session);
+        return;
+      }
       const result = suite ? { ...evaluate(suite, inputs), demo: false } : compareText(...inputs);
       display(result);
       dialog.close();
       $('suite').focus({ preventScroll: true });
     } catch (error) {
+      if (['differentPrompt', 'unpairedReview'].includes(error.message)) return flag(active, t(error.message));
       const message = error instanceof RangeError ? t('compareFail') :
         explainInput(error.message, document.documentElement.lang === 'zh');
       flag(active, message, Number(error.message.match(/^[AB] line (\d+)/)?.[1]));
@@ -824,25 +1323,51 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
         data = '<!doctype html>\n' + root.outerHTML + '\n';
       }
       const type = html ? 'text/html' : 'application/json';
-      const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'prompt-race.' + (html ? 'html' : 'json');
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      downloadText(data, 'prompt-race.' + (html ? 'html' : 'json'), type);
       $('saveNote').textContent = t('exported');
     } catch {
       $('saveNote').textContent = t('exportFail');
     }
   }
 
-  $('openFiles').addEventListener('click', () => {
+  function openEditor(useBlind) {
+    cancelRestore();
+    blind = useBlind;
     formError = null;
     update();
     dialog.showModal();
     dialog.scrollTop = 0;
+  }
+  $('openFiles').addEventListener('click', () => openEditor(false));
+  $('openBlind').addEventListener('click', () => openEditor(true));
+  $('playBlind').addEventListener('click', () => {
+    dialog.close();
+    blindUI.example();
+  });
+  $('restoreBlind').addEventListener('click', () => $('reviewFile').click());
+  $('reviewFile').addEventListener('change', async event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file || !blind || !dialog.open) return;
+    const request = ++version;
+    loading = true;
+    formError = null;
+    update();
+    try {
+      if (file.size > 48 * 1024 * 1024) throw Error('badReview');
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      const session = await loadReview(text);
+      if (request !== version || !dialog.open) return;
+      dialog.close();
+      blindUI.start(session);
+    } catch {
+      if (request === version) formError = { message: t('badReview') };
+    } finally {
+      if (request === version) {
+        loading = false;
+        update();
+      }
+    }
   });
   $('closeFiles').addEventListener('click', () => dialog.close());
   $('clearFiles').addEventListener('click', () => {
@@ -884,6 +1409,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
   let report, suite, runs, comparisons, gate, demo, baseline, textMode;
   const dictionary = {
     ...importLabels,
+    ...blindLabels,
     edition: ['Offline evaluation', '离线评测'], sample: ['Synthetic demo', '模拟数据'],
     compare: ['Compare against', '选择候选组'], run: ['Run', '运行组'], score: ['Passed', '通过'],
     p95: ['p95 latency', 'p95 时延'], cost: ['Cost · USD', '费用 · 美元'],
@@ -1184,19 +1710,29 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
     }
   }
 
-  const updateImport = installImporter({ $, t, current: () => report, display,
+  const blindUI = installBlind({ $, el, t, toggleLanguage });
+  const updateImport = installImporter({ $, t, current: () => report, display, blindUI,
     restore: () => display(original), cleanPage });
   $('run').addEventListener('change', () => {
     choice = Number($('run').value);
     refresh();
   });
-  $('language').addEventListener('click', () => {
+  function toggleLanguage() {
     chinese = !chinese;
     translate();
-  });
+  }
+  $('language').addEventListener('click', toggleLanguage);
   $('filter').addEventListener('change', updateCases);
   $('find').addEventListener('input', updateCases);
+  function openLinkedExample() {
+    if (!demo || document.querySelector('dialog[open]')) return;
+    if (!['#blind', '#blind-zh'].includes(location.hash)) return;
+    if (location.hash === '#blind-zh' && !chinese) toggleLanguage();
+    blindUI.example();
+  }
   display(original, true);
+  window.addEventListener('hashchange', openLinkedExample);
+  openLinkedExample();
 })();
 </script>
 </body>

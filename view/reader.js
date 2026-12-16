@@ -7,6 +7,7 @@
   let report, suite, runs, comparisons, gate, demo, baseline, textMode;
   const dictionary = {
     ...importLabels,
+    ...blindLabels,
     edition: ['Offline evaluation', '离线评测'], sample: ['Synthetic demo', '模拟数据'],
     compare: ['Compare against', '选择候选组'], run: ['Run', '运行组'], score: ['Passed', '通过'],
     p95: ['p95 latency', 'p95 时延'], cost: ['Cost · USD', '费用 · 美元'],
@@ -307,17 +308,27 @@
     }
   }
 
-  const updateImport = installImporter({ $, t, current: () => report, display,
+  const blindUI = installBlind({ $, el, t, toggleLanguage });
+  const updateImport = installImporter({ $, t, current: () => report, display, blindUI,
     restore: () => display(original), cleanPage });
   $('run').addEventListener('change', () => {
     choice = Number($('run').value);
     refresh();
   });
-  $('language').addEventListener('click', () => {
+  function toggleLanguage() {
     chinese = !chinese;
     translate();
-  });
+  }
+  $('language').addEventListener('click', toggleLanguage);
   $('filter').addEventListener('change', updateCases);
   $('find').addEventListener('input', updateCases);
+  function openLinkedExample() {
+    if (!demo || document.querySelector('dialog[open]')) return;
+    if (!['#blind', '#blind-zh'].includes(location.hash)) return;
+    if (location.hash === '#blind-zh' && !chinese) toggleLanguage();
+    blindUI.example();
+  }
   display(original, true);
+  window.addEventListener('hashchange', openLinkedExample);
+  openLinkedExample();
 })();

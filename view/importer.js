@@ -62,7 +62,18 @@ function explainInput(message, chinese) {
     .replace(' needs a prompt', ' 需要非空提示词');
 }
 
-function installImporter({ $, t, current, display, restore, cleanPage }) {
+function downloadText(data, filename, type) {
+  const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function installImporter({ $, t, current, display, restore, cleanPage, blindUI }) {
   const dialog = $('importer');
   const limit = 5 * 1024 * 1024;
   const cards = Array.from(dialog.querySelectorAll('.file-card'));
@@ -73,7 +84,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       note: card.querySelector('.file-note'), name: '', generation: 0, busy: false, error: ''
     };
   });
-  let formError = null;
+  let formError = null, blind = false, version = 0, loading = false;
   function update() {
     let hasText = false;
     for (const slot of slots) {
@@ -89,11 +100,20 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       note.classList.toggle('bad', Boolean(slot.error));
       text.setAttribute('aria-invalid', String(Boolean(slot.error || formError?.slot === slot)));
     }
-    const busy = slots.some(slot => slot.busy);
+    const busy = loading || slots.some(slot => slot.busy);
     $('compareFiles').disabled = busy;
-    $('fillExample').hidden = hasText || busy;
-    $('strategy').textContent = t($('rules').value.trim() ? 'checked' : 'plain');
-    $('importError').textContent = formError ? formError.message : '';
+    $('fillExample').hidden = blind || hasText || busy;
+    $('blindTools').hidden = !blind;
+    $('playBlind').disabled = $('restoreBlind').disabled = busy;
+    $('compareFiles').textContent = t(blind ? 'startBlind' : 'compareFiles');
+    $('importTitle').textContent = t(blind ? 'blind' : 'openFiles');
+    $('strategy').textContent = t(blind ? 'blindStrategy' : $('rules').value.trim() ? 'checked' : 'plain');
+    $('importError').textContent = loading ? t('reading') : formError ? formError.message : '';
+  }
+
+  function cancelRestore() {
+    version++;
+    loading = false;
   }
 
   function resetSlot(slot, value = '') {
@@ -106,6 +126,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
   }
 
   function clear() {
+    cancelRestore();
     slots.forEach(slot => resetSlot(slot));
     $('rulesPanel').open = false;
     update();
@@ -125,6 +146,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
 
   async function read(slot, files) {
     if (!files.length) return;
+    cancelRestore();
     const file = files[0];
     const generation = ++slot.generation;
     formError = null;
@@ -159,6 +181,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       slot.input.value = '';
     });
     slot.text.addEventListener('input', () => {
+      cancelRestore();
       slot.generation++;
       slot.busy = false;
       slot.name = slot.error = '';
@@ -180,7 +203,7 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
   }
 
   function compare() {
-    if (slots.some(slot => slot.busy)) return;
+    if (loading || slots.some(slot => slot.busy)) return;
     let active = slots[0];
     try {
       for (const slot of slots) {
@@ -192,10 +215,10 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
       }
       active = slots[2];
       const suite = active.text.value.trim() ? parseSuite(active.text.value) : null;
-      if (suite?.cases.length > 5000) return flag(active, t('limit'));
+      if (suite?.cases.length > 5000) return flag(active, t(blind ? 'blindLimit' : 'limit'));
       const inputs = slots.slice(0, 2).map((slot, i) => {
         active = slot;
-        const parsed = parseRun(slot.text.value, i ? 'B' : 'A', suite);
+        const parsed = parseRun(slot.text.value, i ? 'B' : 'A', suite, blind);
         const stem = slot.name.replace(/\.[^.]*$/, '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
         parsed.name = stem || (i ? 'B' : 'A');
         return parsed;
@@ -204,12 +227,19 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
         inputs.forEach((run, i) => { run.name = (i ? 'B · ' : 'A · ') + run.name; });
       }
       const ids = new Set([...inputs[0].byId.keys(), ...inputs[1].byId.keys()]);
-      if (ids.size > 5000) return flag(active, t('limit'));
+      if (ids.size > 5000) return flag(active, t(blind ? 'blindLimit' : 'limit'));
+      if (blind) {
+        const session = newReview(...inputs, suite);
+        dialog.close();
+        blindUI.start(session);
+        return;
+      }
       const result = suite ? { ...evaluate(suite, inputs), demo: false } : compareText(...inputs);
       display(result);
       dialog.close();
       $('suite').focus({ preventScroll: true });
     } catch (error) {
+      if (['differentPrompt', 'unpairedReview'].includes(error.message)) return flag(active, t(error.message));
       const message = error instanceof RangeError ? t('compareFail') :
         explainInput(error.message, document.documentElement.lang === 'zh');
       flag(active, message, Number(error.message.match(/^[AB] line (\d+)/)?.[1]));
@@ -228,25 +258,51 @@ function installImporter({ $, t, current, display, restore, cleanPage }) {
         data = '<!doctype html>\n' + root.outerHTML + '\n';
       }
       const type = html ? 'text/html' : 'application/json';
-      const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'prompt-race.' + (html ? 'html' : 'json');
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      downloadText(data, 'prompt-race.' + (html ? 'html' : 'json'), type);
       $('saveNote').textContent = t('exported');
     } catch {
       $('saveNote').textContent = t('exportFail');
     }
   }
 
-  $('openFiles').addEventListener('click', () => {
+  function openEditor(useBlind) {
+    cancelRestore();
+    blind = useBlind;
     formError = null;
     update();
     dialog.showModal();
     dialog.scrollTop = 0;
+  }
+  $('openFiles').addEventListener('click', () => openEditor(false));
+  $('openBlind').addEventListener('click', () => openEditor(true));
+  $('playBlind').addEventListener('click', () => {
+    dialog.close();
+    blindUI.example();
+  });
+  $('restoreBlind').addEventListener('click', () => $('reviewFile').click());
+  $('reviewFile').addEventListener('change', async event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file || !blind || !dialog.open) return;
+    const request = ++version;
+    loading = true;
+    formError = null;
+    update();
+    try {
+      if (file.size > 48 * 1024 * 1024) throw Error('badReview');
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      const session = await loadReview(text);
+      if (request !== version || !dialog.open) return;
+      dialog.close();
+      blindUI.start(session);
+    } catch {
+      if (request === version) formError = { message: t('badReview') };
+    } finally {
+      if (request === version) {
+        loading = false;
+        update();
+      }
+    }
   });
   $('closeFiles').addEventListener('click', () => dialog.close());
   $('clearFiles').addEventListener('click', () => {

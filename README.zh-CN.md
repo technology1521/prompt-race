@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[浏览器直接对比 JSONL](https://technology1521.github.io/prompt-race/)** · [English](README.md) · [下载离线 HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
+**[浏览器对比 JSONL](https://technology1521.github.io/prompt-race/)** · **[直接试评 4 题](https://technology1521.github.io/prompt-race/#blind-zh)** · [English](README.md) · [下载离线 HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
 
 **两次评测都是 8 题通过 6 题，但其中一版把 30 天退货期写成了 14 天。**
 
@@ -18,6 +18,19 @@
 4. 「下载 HTML」保存可交互的离线报告。「下载 JSON」保存全部逐项结果，包含被筛选隐藏的行。两者都含当前对比原文。「恢复原报告」会清空导入内容，回到打开页面时的状态。
 
 文件只在本地浏览器处理。两组 JSONL 都要有记录，使用 UTF-8 编码。每份输入最多 5 MiB，合计最多 5,000 个不同的用例 ID。JSONL 格式错误时会选中对应行。按 **Esc** 关闭编辑器会在当前标签页保留草稿，点「清空」可清除草稿。比较更大的用例集或多组候选时可使用命令行。
+
+## 先选回答，再看来源
+
+[直接试评 4 题](https://technology1521.github.io/prompt-race/#blind-zh)，或在离线页面选择「盲评 → 试评 4 题」。其中一题要求告诉顾客，包裹会在周五中午前送达。你会把哪一份回答发给顾客？
+
+![离线盲评界面展示同一提示词下打乱左右位置的两份回答和四个投票选项](docs/blind.png)
+
+1. 使用自己的数据时，点「盲评」，导入两份 JSONL，例如[第一组](examples/judge-a.jsonl)和[第二组](examples/judge-b.jsonl)。两组 ID 必须唯一且完全对应，行序可不同。盲评模式还接受 `prompt` 字段，例如 `{"id":"a","prompt":"什么时候到？","output":"周五。"}`。也可以提供包含相同 ID 的用例集。多个来源提供同一题的提示词时，文字必须完全一致。
+2. 点「开始盲评」。每题可先写备注，再选「左侧更好」「右侧更好」「平局」或「跳过」。手机上按上下位置选择。也可以直接按 **1–4**。投票后自动跳到下一道未评题。使用 **← / →** 或题目列表可以回看、改票。两组回答出现在左侧的次数相差最多一次，同一场评审中每题的位置保持不变。
+3. 「保存进度」下载完整的 JSON 文件。下次选择「盲评 → 打开盲评 JSON」，原题、左右顺序、当前位置、投票和备注会一起恢复，不会同编辑器中的另一批回答混用。关闭页面前请手动保存。
+4. 每题都有选择后，点「锁定并揭晓」查看原始组名、胜场、平局和跳过数。「保存结果」会同时记录每题的胜出组和汇总数据。结果文件也能重新打开，逐题核对。平局和跳过均不计入任一方的胜场。
+
+投票界面隐藏文件名、用例 ID、指标和检查项。如果提示词或回答里包含模型名称，请先自行去除。进度和结果文件以明文保存双方名称、原文、左右顺序和备注。SHA-256 校验用于发现误改，拿到文件的人仍可读取和修改内容。请用支持 Web Crypto 的浏览器通过 HTTPS 或本地文件打开。每场最多 5,000 题，每份输入最多 5 MiB，重新打开的盲评 JSON 最多 48 MiB。
 
 ## 试用命令行
 

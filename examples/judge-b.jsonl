@@ -1,0 +1,4 @@
+{"id":"03-opener","prompt":"用一句话提醒读者，末班渡轮晚上九点离港。","output":"末班船晚上九点开，别错过啦。"}
+{"id":"04-summary","prompt":"Summarize in three words. The ferry has been delayed by fog.","output":"Fog delays ferry."}
+{"id":"02-refund","prompt":"Explain a 30-day return window without promising a refund.","output":"You can request a return within 30 days of delivery."}
+{"id":"01-delivery","prompt":"Rewrite this for a customer in one sentence. The parcel arrives before noon on Friday.","output":"The courier expects to deliver your parcel sometime next week."}

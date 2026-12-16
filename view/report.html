@@ -21,6 +21,7 @@
     <div class="edition" data-i18n="edition"></div>
     <span class="sample" id="sample" data-i18n="sample"></span>
     <button class="primary" type="button" id="openFiles" data-i18n="openFiles" aria-haspopup="dialog"></button>
+    <button id="openBlind" type="button" data-i18n="blind" aria-haspopup="dialog"></button>
     <button id="language" type="button">中文</button>
   </div>
 </header>
@@ -85,6 +86,11 @@
     <button class="light" id="closeFiles" type="button" autofocus data-i18n="cancel"></button>
   </div>
   <p id="privacy" data-i18n="privacy"></p>
+  <div id="blindTools" hidden>
+    <button type="button" class="light" id="playBlind" data-i18n="playBlind"></button>
+    <button type="button" class="light" id="restoreBlind" data-i18n="restoreBlind"></button>
+    <input type="file" hidden id="reviewFile" accept=".json,application/json">
+  </div>
   <p class="format"><span data-i18n="format"></span> <code>{"id":"a","output":"Hello"}</code></p>
   <div class="editors">
     <div class="file-card" data-slot="before">
@@ -124,6 +130,56 @@
     <button class="light" id="fillExample" type="button" data-i18n="example"></button>
     <button class="light" id="clearFiles" type="button" data-i18n="clearFiles"></button>
     <button class="primary" id="compareFiles" type="button" data-i18n="compareFiles"></button>
+  </div>
+</dialog>
+<dialog id="judge" aria-labelledby="reviewTitle" aria-describedby="reviewIntro">
+  <div class="review-bar">
+    <strong>Prompt Race</strong>
+    <span class="micro" data-i18n="blind"></span>
+    <button class="light" id="reviewLanguage" type="button"></button>
+    <button class="light" id="reviewClose" type="button" data-i18n="blindQuit"></button>
+  </div>
+  <div class="review-sheet">
+    <div class="review-heading">
+      <h2 id="reviewTitle" tabindex="-1" autofocus></h2>
+      <span class="micro" id="reviewCount" role="status"></span>
+    </div>
+    <progress id="reviewProgress" aria-labelledby="reviewCount"></progress>
+    <p id="reviewIntro"></p>
+    <div id="reviewTotals" hidden></div>
+    <div class="review-nav">
+      <button class="light" id="reviewPrev" type="button" data-i18n="previous"></button>
+      <select id="reviewJump"></select>
+      <button class="light" id="reviewNext" type="button" data-i18n="next"></button>
+      <span id="reviewStatus" role="status"></span>
+    </div>
+    <p id="reviewPrompt" dir="auto"></p>
+    <div class="pair">
+      <section class="review-output" aria-labelledby="labelLeft">
+        <b class="micro" id="labelLeft"></b>
+        <p id="textLeft" dir="auto" tabindex="0"></p>
+      </section>
+      <section class="review-output" aria-labelledby="labelRight">
+        <b class="micro" id="labelRight"></b>
+        <p id="textRight" dir="auto" tabindex="0"></p>
+      </section>
+    </div>
+    <label id="noteBox"><span data-i18n="blindNotes"></span>
+      <textarea id="reviewNote" rows="2" maxlength="1000" autocomplete="off" spellcheck="false"></textarea>
+    </label>
+    <div id="voteButtons">
+      <button type="button" data-vote="left" aria-keyshortcuts="1"><kbd>1</kbd> <span data-i18n="left"></span></button>
+      <button type="button" data-vote="right" aria-keyshortcuts="2"><kbd>2</kbd> <span data-i18n="right"></span></button>
+      <button type="button" data-vote="tie" aria-keyshortcuts="3"><kbd>3</kbd> <span data-i18n="tie"></span></button>
+      <button type="button" data-vote="skip" aria-keyshortcuts="4"><kbd>4</kbd> <span data-i18n="skip"></span></button>
+    </div>
+    <p id="reviewKeys" data-i18n="blindKeys"></p>
+    <div class="buttons review-actions">
+      <button id="reviewSave" type="button" class="light"></button>
+      <button id="reviewReveal" type="button" class="primary" data-i18n="blindReveal"></button>
+    </div>
+    <p id="reviewPrivacy" data-i18n="blindPrivacy"></p>
+    <p id="reviewNotice" role="status"></p>
   </div>
 </dialog>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>

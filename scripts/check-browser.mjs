@@ -207,9 +207,136 @@ try {
   assert.equal(await text('h3'), '4999');
   await $('#resetReport').click();
   assert.equal(await text('#suite'), 'Support inbox');
+  // Check blind voting in a standalone HTML download, then restore into a fresh demo tab.
+  await page.setViewportSize({ width: 1280, height: 970 });
+  if (await $('html').getAttribute('lang') !== 'en') await $('#language').click();
+  await $('#openBlind').click();
+  await $('#before').fill(row('id', 'x'));
+  await $('#after').fill(row('other', 'y'));
+  await fieldError(/same IDs/, 'after');
+  const question = (prompt, output) => JSON.stringify({ id: '01-hidden-id', output, prompt, costUsd: 99 });
+  await $('#before').fill(question('Question', 'old'));
+  await $('#after').fill(question('Mismatch', 'new'));
+  await fieldError(/prompt differs/, 'after');
+  const sampleA = readFileSync(fixture('judge-a.jsonl'), 'utf8').trim().split('\n');
+  const sampleB = readFileSync(fixture('judge-b.jsonl'), 'utf8').trim().split('\n');
+  await upload('before', [question('Question', literal), ...sampleA].join('\n'), 'private-baseline.jsonl');
+  await upload('after', [...sampleB, question('Question', '')].join('\n'), 'private-candidate.jsonl');
+  await page.waitForFunction(() => document.querySelector('#afterNote').textContent.includes('private-candidate'));
+  await page.keyboard.press('Control+Enter');
+  await $('#judge').waitFor();
+  assert.ok(await $('main').isHidden());
+  assert.ok(await $('#reviewReveal').isDisabled());
+  assert.match(await text('#reviewCount'), /0 \/ 5/);
+  const outputs = () => $('#judge .review-output p').allTextContents();
+  const firstPair = await outputs();
+  const hideNames = async () => {
+    const hidden = /private-baseline|private-candidate|01-hidden-id|refund-window|Support inbox|99|swift/;
+    assert.doesNotMatch(await page.title(), hidden);
+    assert.doesNotMatch(await text('body'), hidden);
+    assert.doesNotMatch(await $('#judge').ariaSnapshot(), hidden);
+  };
+  await hideNames();
+  await $('#reviewNote').fill('备注 1');
+  await page.keyboard.press('2');
+  assert.equal(await $('#reviewNote').inputValue(), '备注 12');
+  assert.match(await text('#reviewCount'), /0 \/ 5/);
+  await $('[data-vote=left]').click();
+  assert.deepEqual((await outputs()).sort(), ['Empty string', literal].sort());
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await outputs(), firstPair);
+  await page.keyboard.press('2');
+  await $('#reviewLanguage').click();
+  assert.match(await text('#reviewCount'), /已评 1 \/ 5/);
+  await hideNames();
+  const partial = await download('#reviewSave');
+  const checkpoint = JSON.parse(readFileSync(partial, 'utf8'));
+  assert.equal(checkpoint.rows[0].choice, 'right');
+  assert.equal(checkpoint.rows[0].note, '备注 12');
+  assert.equal(checkpoint.index, 1);
+  assert.equal(checkpoint.revealed, false);
+  await $('#reviewClose').click();
+  assert.equal(await text('h1'), 'Support inbox');
+
+  const demoURL = pathToFileURL(path.join(root, 'docs/index.html')).href;
+  await page.goto(demoURL);
+  await $('#openBlind').click();
+  await $('#before').fill(row('unrelated', 'keep this draft'));
+  await $('#reviewFile').setInputFiles({ name: 'changed.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...checkpoint, index: 0 })) });
+  await page.waitForFunction(() => document.querySelector('#importError').textContent.includes('Invalid'));
+  assert.equal(await $('#before').inputValue(), row('unrelated', 'keep this draft'));
+  await $('#reviewFile').setInputFiles(partial);
+  await $('#judge').waitFor();
+  await hideNames();
+  assert.deepEqual((await outputs()).sort(), ['Empty string', literal].sort());
+  await $('#reviewPrev').click();
+  assert.deepEqual(await outputs(), firstPair);
+  assert.equal(await $('#reviewNote').inputValue(), '备注 12');
+  assert.equal(await $('[data-vote=right]').getAttribute('aria-pressed'), 'true');
+  await $('#reviewNext').click();
+  for (const key of ['3', '4', '1', '3']) await page.keyboard.press(key);
+  assert.ok(await $('#reviewReveal').isEnabled());
+  await hideNames();
+  let discarded = false;
+  page.once('dialog', async prompt => {
+    discarded = prompt.type() === 'confirm';
+    await prompt.dismiss();
+  });
+  await page.keyboard.press('Escape');
+  assert.ok(discarded);
+  assert.ok(await $('#judge').isVisible());
+  await $('#reviewReveal').click();
+  assert.match(await text('#reviewTotals'), /private-baseline/);
+  assert.match(await text('#reviewTotals'), /private-candidate/);
+  assert.ok(await $('#voteButtons').isHidden());
+  await $('#reviewJump').selectOption({ index: 0 });
+  assert.ok(await $('#reviewNote').evaluate(el => el.readOnly));
+  await page.keyboard.press('4');
+  const results = await download('#reviewSave');
+  const report = JSON.parse(readFileSync(results, 'utf8'));
+  assert.deepEqual(report.rows.map(x => x.choice), ['right', 'tie', 'skip', 'left', 'tie']);
+  assert.equal(report.totals.A + report.totals.B, 2);
+  assert.equal(report.totals.tie, 2);
+  assert.equal(report.totals.skip, 1);
+  assert.equal(report.rows[0].winner, report.rows[0].left === 'A' ? 'B' : 'A');
+  await $('#reviewClose').click();
+  await $('#openBlind').click();
+  await $('#reviewFile').setInputFiles(results);
+  await $('#judge').waitFor();
+  assert.equal(await text('#reviewTitle'), 'Review results');
+  assert.ok(await $('#reviewReveal').isHidden());
+  assert.deepEqual(await outputs(), firstPair);
+  await screen('blind-results');
+  await $('#reviewClose').click();
+  await $('#openBlind').click();
+  await $('#playBlind').click();
+  assert.match(await text('#reviewCount'), /0 \/ 4/);
+  assert.doesNotMatch(await text('body'), /Alder|Birch|private-baseline|keep this draft/);
+  await $('#reviewClose').click();
+  await page.goto(demoURL + '#blind');
+  await $('#judge').waitFor();
+  assert.match(await text('#reviewCount'), /0 \/ 4/);
+  for (const width of [1380, 1024, 768, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const lang of ['en', 'zh']) {
+      if (await $('html').getAttribute('lang') !== lang) await $('#reviewLanguage').click();
+      const fits = await $('#judge').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth + 1);
+      assert.ok(fits, lang + ' blind review ' + width);
+      assert.equal(await text('#labelLeft'), width <= 640 ? lang === 'zh' ? '上方' : 'Top' :
+        lang === 'zh' ? '左侧' : 'Left');
+      if (width === 1380 && lang === 'en') await screen('blind-review');
+      if (width === 390 && lang === 'zh') await screen('blind-mobile');
+    }
+  }
+  await $('#reviewClose').click();
+  await page.goto(demoURL + '#blind-zh');
+  await page.reload();
+  await $('#judge').waitFor();
+  assert.equal(await text('#reviewTitle'), '哪一份回答更好？');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
-  console.log('Chromium ' + browser.version() + ' verified 12 report and 14 importer layouts, drag/drop, keyboard, validation, reset, two HTML round trips and CLI parity. Zero external requests.');
+  console.log('Chromium ' + browser.version() + ' verified 12 report, 14 importer and 12 blind layouts, drag/drop, keyboard, validation, reset, two HTML round trips, CLI parity, offline voting, save/restore and reveal. Zero external requests.');
 } finally {
   await browser.close();
 }
