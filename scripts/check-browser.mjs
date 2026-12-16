@@ -1,7 +1,8 @@
 // Optional maintainer check. Supply a local Playwright installation and optionally Chromium.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -11,7 +12,8 @@ const output = path.join(root, 'output/playwright');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.argv[3] || undefined, headless: true });
 try {
-  const context = await browser.newContext({ offline: true, viewport: { width: 1380, height: 930 } });
+  const context = await browser.newContext({ offline: true, acceptDownloads: true,
+    viewport: { width: 1380, height: 930 } });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
@@ -57,9 +59,157 @@ try {
       if (width === 390 && lang === 'zh') await screen('mobile');
     }
   }
+  const upload = (key, data, name = 'same.jsonl') =>
+    $('[data-slot="' + key + '"] input').setInputFiles({
+      name, mimeType: 'text/plain', buffer: Buffer.from(data)
+    });
+  const download = async id => {
+    const pending = page.waitForEvent('download');
+    await $(id).click();
+    const file = await pending;
+    const target = path.join(output, file.suggestedFilename());
+    await file.saveAs(target);
+    return target;
+  };
+  const enter = async () => {
+    await $('#openFiles').focus();
+    await page.keyboard.press('Enter');
+    assert.ok(await $('#importer').isVisible());
+  };
+  const fieldError = async (pattern, key) => {
+    await $('#compareFiles').click();
+    assert.match(await text('#importError'), pattern);
+    assert.equal(await $(':focus').getAttribute('id'), key);
+    assert.equal(await $('#' + key).getAttribute('aria-invalid'), 'true');
+  };
+  const row = (id, value) => JSON.stringify({ id, output: value });
+  const literal = '旧记录-只留在第一份文件-9876 </script><span> & $&';
+  const old = [row('x', literal), row('🫐', ''), row('a', 'A only')].join('\r\n');
+  const fresh = [row('🫐', ''), row('x', 'new'), row('b', 'B only')].join('\n');
+  await $('#language').click();
+  await enter();
+  await fieldError(/至少提供/, 'before');
+  await $('#before').fill(old);
+  await $('#after').fill(row('x', 'new') + '\n\ninvalid');
+  await fieldError(/B 第 3 行.*JSON/, 'after');
+  assert.equal(await $('#after').evaluate(field => field.value.slice(field.selectionStart, field.selectionEnd)), 'invalid');
+  await $('#after').fill(fresh + '\n' + row('x', 'duplicate'));
+  await fieldError(/B 第 4 行.*重复/, 'after');
+  await upload('after', Buffer.from([0x80, 0xff]));
+  await $('#afterNote.bad').waitFor();
+  await fieldError(/UTF-8/, 'after');
+  await upload('after', Buffer.alloc(5 * 1024 * 1024 + 1));
+  await fieldError(/5 MiB/, 'after');
+  const many = Array.from({ length: 5001 }, (_, i) => row(String(i), 'a')).join('\n');
+  await upload('after', many);
+  await page.waitForFunction(() => document.querySelector('#afterNote').textContent.includes('5001'));
+  await fieldError(/5,000/, 'after');
+  await $('#after').fill(fresh);
+  await $('#rulesPanel summary').click();
+  await $('#rules').fill('{"name":"Bad","cases":[]}');
+  await fieldError(/用例/, 'rules');
+  await $('#rules').fill('');
+  await $('#rulesPanel summary').click();
+  await screen('import-mobile');
+  await $('#after').press('Control+Enter');
+  assert.equal(await text('#suite'), '回答变化');
+  assert.equal(await text('#score'), '有记录');
+  assert.match(await text('#legend'), /1 有变化.*2 缺失.*1 相同/s);
+  assert.match(await text('#stats'), /3 \/ 4/);
+  assert.equal(await $('.rule-grid').count(), 0);
+  assert.equal(await $('.answer p').first().textContent(), literal);
+  await $('#filter').selectOption('missing');
+  assert.equal(await $('.row').count(), 2);
+  await $('#filter').selectOption('all');
+  const first = await download('#saveHtml');
+  const source = readFileSync(first, 'utf8');
+  assert.equal(source.includes('Support inbox'), false);
+  assert.equal(source.includes('</script><span>'), false);
+  await page.goto(pathToFileURL(first).href);
+  assert.equal(await text('#suite'), '回答变化');
+  assert.equal(await $('.answer p').first().textContent(), literal);
+  await $('#language').click();
+  await enter();
+  await $('#fillExample').click();
+  await screen('import-mobile-example');
+  await $('#compareFiles').click();
+  assert.equal(await text('#suite'), 'Output changes');
+  await $('#resetReport').click();
+  assert.equal(await $('.answer p').first().textContent(), literal);
+  await enter();
+  assert.equal(await $('#before').inputValue(), '');
+  await page.keyboard.press('Escape');
+  assert.equal(await $('#importer').isVisible(), false);
+  await page.setViewportSize({ width: 1380, height: 930 });
+  await enter();
+  const fixture = name => path.join(root, 'examples', name);
+  const input = name => readFileSync(fixture(name), 'utf8');
+  await upload('before', input('baseline.jsonl'), 'baseline.jsonl');
+  await $('#after').evaluate((field, data) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([data], 'swift.jsonl', { type: 'text/plain' }));
+    field.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, input('swift.jsonl'));
+  await $('#rulesPanel summary').click();
+  await upload('rules', input('support.json'), 'support.json');
+  await page.waitForFunction(() => document.querySelector('#rules').value && document.querySelector('#after').value);
+  await screen('import');
+  await $('#compareFiles').click();
+  assert.equal(await $('#decision').textContent(), 'Gate blocked');
+  assert.match(await text('#legend'), /2 Regressed/);
+  const json = JSON.parse(readFileSync(await download('#saveJson'), 'utf8'));
+  const expected = execFileSync(process.execPath, [path.join(root, 'race.mjs'), fixture('support.json'),
+    fixture('baseline.jsonl'), fixture('swift.jsonl'), '--json', '-', '--fail-on', 'none'], { encoding: 'utf8' });
+  const reference = JSON.parse(expected);
+  assert.deepEqual(json.runs, reference.runs);
+  assert.deepEqual(json.suite, reference.suite);
+  assert.deepEqual(json.comparisons[0].states, reference.comparisons[0].states);
+  assert.equal(json.blocked, true);
+  const second = await download('#saveHtml');
+  assert.equal(readFileSync(second, 'utf8').includes('旧记录-只留在第一份文件-9876'), false);
+  await page.goto(pathToFileURL(second).href);
+  await page.reload();
+  assert.equal(await text('#suite'), 'Support inbox');
+  assert.equal(await $('#decision').textContent(), 'Gate blocked');
+  assert.deepEqual(await $('mark').allTextContents(), ['30', '14']);
+  await enter();
+  await $('#fillExample').click();
+  for (const width of [1380, 1024, 961, 768, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const lang of ['zh', 'en']) {
+      if (await $('html').getAttribute('lang') !== lang) {
+        await page.keyboard.press('Escape');
+        await $('#language').click();
+        await enter();
+      }
+      const ok = await $('#importer').evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth + 1);
+      assert.ok(ok, lang + ' importer ' + width);
+    }
+  }
+  await $('#clearFiles').click();
+  await upload('before', old);
+  await upload('after', fresh);
+  await page.waitForFunction(() => document.querySelector('#after').value);
+  await $('#compareFiles').click();
+  assert.match(await text('#stats'), /A · same/);
+  assert.match(await text('#stats'), /B · same/);
+  assert.ok(await $('html').evaluate(node => node.scrollWidth <= window.innerWidth + 1));
+  await enter();
+  await $('#clearFiles').click();
+  await upload('before', many.split('\n').slice(0, 5000).join('\n'));
+  await page.waitForFunction(() => document.querySelector('#beforeNote').textContent.includes('5000'));
+  await $('#after').fill(row('1', 'a'));
+  await $('#compareFiles').click();
+  assert.equal(await $('.row').count(), 5000);
+  assert.equal(await $('#track').isVisible(), false);
+  await $('#find').fill('4999');
+  assert.equal(await $('.row').count(), 1);
+  assert.equal(await text('h3'), '4999');
+  await $('#resetReport').click();
+  assert.equal(await text('#suite'), 'Support inbox');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
-  console.log('Chromium ' + browser.version() + ' verified 12 layouts, comparison, search, filters, navigation and missing values. Zero external requests.');
+  console.log('Chromium ' + browser.version() + ' verified 12 report and 14 importer layouts, drag/drop, keyboard, validation, reset, two HTML round trips and CLI parity. Zero external requests.');
 } finally {
   await browser.close();
 }

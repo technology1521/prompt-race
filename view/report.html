@@ -20,12 +20,22 @@
     </div>
     <div class="edition" data-i18n="edition"></div>
     <span class="sample" id="sample" data-i18n="sample"></span>
+    <button class="primary" type="button" id="openFiles" data-i18n="openFiles" aria-haspopup="dialog"></button>
     <button id="language" type="button">中文</button>
   </div>
 </header>
 <main class="wrap">
+  <div id="session" hidden>
+    <span data-i18n="local"></span>
+    <div class="buttons">
+      <button id="saveHtml" type="button" data-i18n="saveHtml"></button>
+      <button id="saveJson" type="button" data-i18n="saveJson"></button>
+      <button id="resetReport" type="button" data-i18n="reset"></button>
+    </div>
+    <span id="saveNote" role="status"></span>
+  </div>
   <div class="intro">
-    <div><div class="micro" id="kicker"></div><h1 id="suite"></h1></div>
+    <div><div class="micro" id="kicker"></div><h1 id="suite" tabindex="-1"></h1></div>
     <label class="choose">
       <span class="micro" data-i18n="compare"></span>
       <select id="run"></select>
@@ -35,7 +45,7 @@
     <table>
       <thead><tr>
         <th data-i18n="run"></th>
-        <th data-i18n="score"></th>
+        <th id="score" data-i18n="score"></th>
         <th data-i18n="p95"></th>
         <th data-i18n="cost"></th>
       </tr></thead>
@@ -69,8 +79,55 @@
     <a id="projectLink" class="source-repo" hidden href="https://github.com/technology1521/prompt-race" target="_blank" rel="noreferrer noopener">GitHub ↗</a>
   </footer>
 </main>
+<dialog id="importer" aria-labelledby="importTitle" aria-describedby="privacy">
+  <div class="import-heading">
+    <h2 id="importTitle" data-i18n="openFiles"></h2>
+    <button class="light" id="closeFiles" type="button" autofocus data-i18n="cancel"></button>
+  </div>
+  <p id="privacy" data-i18n="privacy"></p>
+  <p class="format"><span data-i18n="format"></span> <code>{"id":"a","output":"Hello"}</code></p>
+  <div class="editors">
+    <div class="file-card" data-slot="before">
+      <div class="file-heading">
+        <label for="before" data-i18n="before"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".jsonl,.ndjson,.txt,application/x-ndjson">
+      <textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+    <div class="file-card" data-slot="after">
+      <div class="file-heading">
+        <label for="after" data-i18n="after"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".jsonl,.ndjson,.txt,application/x-ndjson">
+      <textarea id="after" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+  </div>
+  <details id="rulesPanel">
+    <summary data-i18n="rulesTitle"></summary>
+    <div class="file-card" data-slot="rules">
+      <div class="file-heading">
+        <label for="rules" data-i18n="rulesLabel"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".json,application/json">
+      <textarea id="rules" spellcheck="false" autocomplete="off" autocapitalize="off" rows="3"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+  </details>
+  <p id="strategy"></p>
+  <p id="importError" role="alert"></p>
+  <div class="buttons import-actions">
+    <button class="light" id="fillExample" type="button" data-i18n="example"></button>
+    <button class="light" id="clearFiles" type="button" data-i18n="clearFiles"></button>
+    <button class="primary" id="compareFiles" type="button" data-i18n="compareFiles"></button>
+  </div>
+</dialog>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
 <script id="data" type="application/json">{{data}}</script>
-<script>{{app}}</script>
+<script id="app">{{app}}</script>
 </body>
 </html>

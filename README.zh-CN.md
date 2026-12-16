@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[查看交互报告](https://technology1521.github.io/prompt-race/)** · [English](README.md) · [下载示例报告](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
+**[浏览器直接对比 JSONL](https://technology1521.github.io/prompt-race/)** · [English](README.md) · [下载离线 HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
 
 **两次评测都是 8 题通过 6 题，但其中一版把 30 天退货期写成了 14 天。**
 
@@ -8,9 +8,20 @@
 
 ![两组回答的通过数相同，离线报告高亮了从 30 天变成 14 天的退货条款](docs/preview.png)
 
-## 直接试用
+## 用浏览器对比两份文件
 
-下载仓库，在浏览器里双击打开 [docs/index.html](docs/index.html)，点右上角「中文」。切换候选组到 **careful**，可以看到一条缺失的回答和不完整的时延记录。示例中的回答、价格和耗时均为模拟数据。
+下载仓库后双击 [docs/index.html](docs/index.html)，右上角切换到「中文」。只需这一个 HTML 文件就能离线操作。点击「对比 JSONL」，可以先点「填入示例」和「开始对比」，也可以用自己的回答。
+
+1. 在 A 区放入基线组，B 区放入候选组。支持拖放、选择文件或粘贴文本，每行一个 JSON 对象。想快速体验，可在左侧粘贴 `{"id":"a","output":"30 天"}`，右侧粘贴 `{"id":"a","output":"14 天"}`。
+2. 点击「开始对比」或按 **Ctrl/⌘ + Enter**。工具按 ID 精确对齐，列出相同、有变化和缺失的回答，也会保留只在候选组出现的 ID。直接对比会逐字比较解码后的字符串，包括空白和 Unicode 编码差异，此时不评分。
+3. 需要判断对错时，展开「添加用例规则」，导入[用例文件](examples/support.json)，并使用匹配的[基线组](examples/baseline.jsonl)和[候选组](examples/swift.jsonl)。此时使用命令行默认的回归检查策略。
+4. 「下载 HTML」保存可交互的离线报告。「下载 JSON」保存全部逐项结果，包含被筛选隐藏的行。两者都含当前对比原文。「恢复原报告」会清空导入内容，回到打开页面时的状态。
+
+文件只在本地浏览器处理。两组 JSONL 都要有记录，使用 UTF-8 编码。每份输入最多 5 MiB，合计最多 5,000 个不同的用例 ID。JSONL 格式错误时会选中对应行。按 **Esc** 关闭编辑器会在当前标签页保留草稿，点「清空」可清除草稿。比较更大的用例集或多组候选时可使用命令行。
+
+## 试用命令行
+
+内置报告中切换候选组到 **careful**，可以看到一条缺失的回答和不完整的时延记录。示例中的回答、价格和耗时均为模拟数据。
 
 要重新生成报告，请在仓库根目录使用 Node.js 22 或更高版本执行以下命令。全程离线，无需安装依赖或提供密钥。
 

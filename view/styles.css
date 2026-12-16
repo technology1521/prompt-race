@@ -166,3 +166,83 @@ footer span:last-child { text-align: right }
 footer { flex-wrap: wrap; row-gap: 8px; }
 .source-repo { color: inherit; font-weight: 650; white-space: nowrap; text-underline-offset: 3px; }
 .source-repo:hover { text-decoration-thickness: 2px; }
+
+.changed { --tone: #89431c; --tile: #fb9761; --tile-text: #3a1805; --pale: #ffebda }
+.identical { --tone: #37574c; --tile: #aec9bb; --tile-text: #213f34; --pale: #e6f2ed }
+.primary, .light, #session button { padding: 8px 13px; border-radius: 5px; font-weight: 600; font-size: 14px }
+.primary { background: #ff824f; color: var(--ink) }
+.primary:hover { background: #ffa273 }
+.primary:disabled, .light:disabled { cursor: default; opacity: .55 }
+.light, #session button { background: var(--white); border: 1px solid #b7c4bb }
+.light:enabled:hover, #session button:hover { background: #f1f5ef }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px }
+#session:not([hidden]) {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding-block: 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dull)
+}
+#saveNote:empty { display: none }
+#saveNote:not(:empty) { flex-basis: 100% }
+#suite:focus { outline: none }
+#run:disabled { opacity: 1; cursor: default; appearance: none; background: none; border-color: #b7c4bb }
+#importer {
+  width: min(850px, 94%); max-height: 92vh; max-height: 92dvh; padding: 26px; border: 1px solid #afbbb4;
+  border-radius: 13px; color: var(--ink); background: var(--white); box-shadow: 0 20px 80px #07110f45
+}
+#importer::backdrop { background: #132622b0 }
+body:has(dialog[open]) { overflow: hidden }
+.import-heading, .file-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between }
+#privacy { margin: 10px 0 5px; color: #35534a; font-size: 15px }
+.format, #strategy { color: var(--dull); font-size: 14px }
+.format code { color: #19483a; font: 14px var(--mono); overflow-wrap: anywhere; background: #eaf2ed; padding-inline: 4px }
+.editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 21px }
+.file-card { min-width: 0 }
+.file-heading { margin-bottom: 8px; font-size: 15px; font-weight: 600 }
+.file-heading .light { padding: 5px 10px }
+textarea {
+  display: block; width: 100%; resize: vertical; padding: 12px; background: #f7f8f3; border-radius: 6px;
+  border: 1px solid #acbab2; color: var(--ink); font: 14px/1.5 var(--mono); min-height: 82px; tab-size: 2
+}
+textarea:focus, summary:focus-visible { outline: 2px solid #277662; outline-offset: 2px }
+textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--red) }
+.drag textarea { outline: 2px dashed #187962; background: #e9f5eb }
+.file-note { margin-top: 4px; min-height: 19px; font: 13px/1.4 var(--mono); overflow-wrap: anywhere }
+.file-note:not(.bad) { color: var(--dull) }
+#rulesPanel summary { width: fit-content; color: #165942; font-weight: 600; cursor: pointer; padding-block: 5px }
+#rulesPanel[open] summary { margin-bottom: 6px }
+#strategy { margin-top: 6px }
+#importError:not(:empty) { color: var(--red); margin-top: 10px; font-weight: 600 }
+.import-actions { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line) }
+#compareFiles { margin-left: auto; padding-inline: 24px }
+@media (max-width: 830px) {
+  .edition { display: none }
+  .mast { gap: 12px }
+}
+@media (max-width: 640px) {
+  .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; gap: 8px 12px }
+  .mast .brand { grid-column: 1; grid-row: 1 }
+  #language { grid-column: 2; grid-row: 1; justify-self: end }
+  #sample { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px }
+  #openFiles { grid-column: 2; grid-row: 2; white-space: nowrap }
+  #sample[hidden] + #openFiles { grid-column: 1 / -1; margin: 0 }
+  #importer { padding: 14px }
+  #importer h2 { font-size: 23px }
+  .editors { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 15px }
+  textarea { height: 100px; font-size: 16px; padding: 8px }
+  #privacy, .format, #strategy { font-size: 13px }
+  #session .buttons { width: 100% }
+  #session button { flex: 1; padding: 6px; font-size: 13px }
+  .import-actions { gap: 8px; margin-top: 12px; padding-top: 10px }
+  #compareFiles { padding: 9px; flex: 1 1 100% }
+  .import-actions .light { flex: 1; padding: 8px }
+  .import-actions .light[hidden] + #clearFiles { flex: 0 0 auto }
+  .import-actions .light[hidden] ~ #compareFiles { flex-basis: auto }
+  .file-heading { margin-bottom: 6px }
+}
+@media (max-width: 370px) {
+  #importer h2 { font-size: 20px }
+  #closeFiles { font-size: 13px; padding: 6px 8px }
+  #importer .import-heading { gap: 4px }
+}
+@media print {
+  #session:not([hidden]), #openFiles, #importer { display: none }
+}

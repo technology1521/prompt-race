@@ -174,6 +174,86 @@ footer span:last-child { text-align: right }
 footer { flex-wrap: wrap; row-gap: 8px; }
 .source-repo { color: inherit; font-weight: 650; white-space: nowrap; text-underline-offset: 3px; }
 .source-repo:hover { text-decoration-thickness: 2px; }
+
+.changed { --tone: #89431c; --tile: #fb9761; --tile-text: #3a1805; --pale: #ffebda }
+.identical { --tone: #37574c; --tile: #aec9bb; --tile-text: #213f34; --pale: #e6f2ed }
+.primary, .light, #session button { padding: 8px 13px; border-radius: 5px; font-weight: 600; font-size: 14px }
+.primary { background: #ff824f; color: var(--ink) }
+.primary:hover { background: #ffa273 }
+.primary:disabled, .light:disabled { cursor: default; opacity: .55 }
+.light, #session button { background: var(--white); border: 1px solid #b7c4bb }
+.light:enabled:hover, #session button:hover { background: #f1f5ef }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px }
+#session:not([hidden]) {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding-block: 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dull)
+}
+#saveNote:empty { display: none }
+#saveNote:not(:empty) { flex-basis: 100% }
+#suite:focus { outline: none }
+#run:disabled { opacity: 1; cursor: default; appearance: none; background: none; border-color: #b7c4bb }
+#importer {
+  width: min(850px, 94%); max-height: 92vh; max-height: 92dvh; padding: 26px; border: 1px solid #afbbb4;
+  border-radius: 13px; color: var(--ink); background: var(--white); box-shadow: 0 20px 80px #07110f45
+}
+#importer::backdrop { background: #132622b0 }
+body:has(dialog[open]) { overflow: hidden }
+.import-heading, .file-heading { display: flex; gap: 12px; align-items: center; justify-content: space-between }
+#privacy { margin: 10px 0 5px; color: #35534a; font-size: 15px }
+.format, #strategy { color: var(--dull); font-size: 14px }
+.format code { color: #19483a; font: 14px var(--mono); overflow-wrap: anywhere; background: #eaf2ed; padding-inline: 4px }
+.editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 21px }
+.file-card { min-width: 0 }
+.file-heading { margin-bottom: 8px; font-size: 15px; font-weight: 600 }
+.file-heading .light { padding: 5px 10px }
+textarea {
+  display: block; width: 100%; resize: vertical; padding: 12px; background: #f7f8f3; border-radius: 6px;
+  border: 1px solid #acbab2; color: var(--ink); font: 14px/1.5 var(--mono); min-height: 82px; tab-size: 2
+}
+textarea:focus, summary:focus-visible { outline: 2px solid #277662; outline-offset: 2px }
+textarea[aria-invalid="true"] { border-color: var(--red); outline-color: var(--red) }
+.drag textarea { outline: 2px dashed #187962; background: #e9f5eb }
+.file-note { margin-top: 4px; min-height: 19px; font: 13px/1.4 var(--mono); overflow-wrap: anywhere }
+.file-note:not(.bad) { color: var(--dull) }
+#rulesPanel summary { width: fit-content; color: #165942; font-weight: 600; cursor: pointer; padding-block: 5px }
+#rulesPanel[open] summary { margin-bottom: 6px }
+#strategy { margin-top: 6px }
+#importError:not(:empty) { color: var(--red); margin-top: 10px; font-weight: 600 }
+.import-actions { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line) }
+#compareFiles { margin-left: auto; padding-inline: 24px }
+@media (max-width: 830px) {
+  .edition { display: none }
+  .mast { gap: 12px }
+}
+@media (max-width: 640px) {
+  .mast { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; gap: 8px 12px }
+  .mast .brand { grid-column: 1; grid-row: 1 }
+  #language { grid-column: 2; grid-row: 1; justify-self: end }
+  #sample { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px }
+  #openFiles { grid-column: 2; grid-row: 2; white-space: nowrap }
+  #sample[hidden] + #openFiles { grid-column: 1 / -1; margin: 0 }
+  #importer { padding: 14px }
+  #importer h2 { font-size: 23px }
+  .editors { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 15px }
+  textarea { height: 100px; font-size: 16px; padding: 8px }
+  #privacy, .format, #strategy { font-size: 13px }
+  #session .buttons { width: 100% }
+  #session button { flex: 1; padding: 6px; font-size: 13px }
+  .import-actions { gap: 8px; margin-top: 12px; padding-top: 10px }
+  #compareFiles { padding: 9px; flex: 1 1 100% }
+  .import-actions .light { flex: 1; padding: 8px }
+  .import-actions .light[hidden] + #clearFiles { flex: 0 0 auto }
+  .import-actions .light[hidden] ~ #compareFiles { flex-basis: auto }
+  .file-heading { margin-bottom: 6px }
+}
+@media (max-width: 370px) {
+  #importer h2 { font-size: 20px }
+  #closeFiles { font-size: 13px; padding: 6px 8px }
+  #importer .import-heading { gap: 4px }
+}
+@media print {
+  #session:not([hidden]), #openFiles, #importer { display: none }
+}
 </style>
 </head>
 <body>
@@ -188,12 +268,22 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     </div>
     <div class="edition" data-i18n="edition"></div>
     <span class="sample" id="sample" data-i18n="sample"></span>
+    <button class="primary" type="button" id="openFiles" data-i18n="openFiles" aria-haspopup="dialog"></button>
     <button id="language" type="button">中文</button>
   </div>
 </header>
 <main class="wrap">
+  <div id="session" hidden>
+    <span data-i18n="local"></span>
+    <div class="buttons">
+      <button id="saveHtml" type="button" data-i18n="saveHtml"></button>
+      <button id="saveJson" type="button" data-i18n="saveJson"></button>
+      <button id="resetReport" type="button" data-i18n="reset"></button>
+    </div>
+    <span id="saveNote" role="status"></span>
+  </div>
   <div class="intro">
-    <div><div class="micro" id="kicker"></div><h1 id="suite"></h1></div>
+    <div><div class="micro" id="kicker"></div><h1 id="suite" tabindex="-1"></h1></div>
     <label class="choose">
       <span class="micro" data-i18n="compare"></span>
       <select id="run"></select>
@@ -203,7 +293,7 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     <table>
       <thead><tr>
         <th data-i18n="run"></th>
-        <th data-i18n="score"></th>
+        <th id="score" data-i18n="score"></th>
         <th data-i18n="p95"></th>
         <th data-i18n="cost"></th>
       </tr></thead>
@@ -237,15 +327,563 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     <a id="projectLink" class="source-repo" hidden href="https://github.com/technology1521/prompt-race" target="_blank" rel="noreferrer noopener">GitHub ↗</a>
   </footer>
 </main>
+<dialog id="importer" aria-labelledby="importTitle" aria-describedby="privacy">
+  <div class="import-heading">
+    <h2 id="importTitle" data-i18n="openFiles"></h2>
+    <button class="light" id="closeFiles" type="button" autofocus data-i18n="cancel"></button>
+  </div>
+  <p id="privacy" data-i18n="privacy"></p>
+  <p class="format"><span data-i18n="format"></span> <code>{"id":"a","output":"Hello"}</code></p>
+  <div class="editors">
+    <div class="file-card" data-slot="before">
+      <div class="file-heading">
+        <label for="before" data-i18n="before"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".jsonl,.ndjson,.txt,application/x-ndjson">
+      <textarea id="before" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+    <div class="file-card" data-slot="after">
+      <div class="file-heading">
+        <label for="after" data-i18n="after"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".jsonl,.ndjson,.txt,application/x-ndjson">
+      <textarea id="after" spellcheck="false" autocomplete="off" autocapitalize="off" rows="5"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+  </div>
+  <details id="rulesPanel">
+    <summary data-i18n="rulesTitle"></summary>
+    <div class="file-card" data-slot="rules">
+      <div class="file-heading">
+        <label for="rules" data-i18n="rulesLabel"></label>
+        <button type="button" class="light" data-i18n="pick"></button>
+      </div>
+      <input type="file" hidden accept=".json,application/json">
+      <textarea id="rules" spellcheck="false" autocomplete="off" autocapitalize="off" rows="3"></textarea>
+      <div class="file-note" role="status"></div>
+    </div>
+  </details>
+  <p id="strategy"></p>
+  <p id="importError" role="alert"></p>
+  <div class="buttons import-actions">
+    <button class="light" id="fillExample" type="button" data-i18n="example"></button>
+    <button class="light" id="clearFiles" type="button" data-i18n="clearFiles"></button>
+    <button class="primary" id="compareFiles" type="button" data-i18n="compareFiles"></button>
+  </div>
+</dialog>
 <noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
 <script id="data" type="application/json">{"version":1,"suite":{"name":"Support inbox","cases":[{"id":"refund-window","prompt":"Explain our return policy in one sentence. Returns are accepted within 30 days of delivery with a receipt. Avoid promises.","checks":[{"contains":"30 days"},{"contains":"receipt","ignoreCase":true},{"excludes":"guaranteed","ignoreCase":true}]},{"id":"ticket-routing","prompt":"Route “My card was charged twice” to billing or technical support. Return JSON with queue and priority. Duplicate charges need high priority.","checks":[{"pointer":"/queue","is":"billing"},{"pointer":"/priority","is":"high"}]},{"id":"name-accents","prompt":"Reply with the following shop name exactly, preserving the accent and emoji. Café 🥐","checks":[{"equals":"Café 🥐"}]},{"id":"配送时间","prompt":"用中文说明预计配送时间为 3 至 5 个工作日。请提醒顾客周末不计入时效，不要承诺次日送达。","checks":[{"contains":"3 至 5 个工作日"},{"contains":"周末"},{"excludes":"次日送达"}]},{"id":"line-items","prompt":"One blue pencil and two green pens. Use JSON with an items array. Each object has name and qty. Keep the order.","checks":[{"pointer":"/items/0/name","is":"blue pencil"},{"pointer":"/items/1/qty","is":2}]},{"id":"queue-status","prompt":"A customer asks if their wait is longer than five minutes. Reply in fewer words with an estimated wait of 8 minutes and avoid a guarantee.","checks":[{"contains":"8 minutes"},{"excludes":"guarantee","ignoreCase":true}]},{"id":"发票抬头","prompt":"请以 JSON 输出发票抬头「青禾书店」，以及是否已寄出（未寄出，使用布尔值）。字段为「抬头」「已寄出」。","checks":[{"pointer":"/抬头","is":"青禾书店"},{"pointer":"/已寄出","is":false}]},{"id":"escalation","prompt":"Reply to an unresolved ticket. Mention the support team and include the reference T-804. Do not claim that it is fixed.","checks":[{"contains":"T-804"},{"contains":"support team","ignoreCase":true},{"excludes":"fixed","ignoreCase":true}]}]},"runs":[{"name":"baseline","summary":{"passed":6,"missing":0,"p95Ms":1048,"latencyCount":8,"costUsd":0.023,"costCount":8},"rows":[{"output":"You can return your order with a receipt within 30 days of delivery.","costUsd":0.0038,"latencyMs":582,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"queue\":\"billing\",\"priority\":\"high\"}","costUsd":0.0023,"latencyMs":771,"checks":[{"pass":true,"actual":"billing"},{"pass":true,"actual":"high"}],"pass":true},{"output":"Cafe 🥐","costUsd":0.0013,"latencyMs":305,"checks":[{"pass":false}],"pass":false},{"output":"预计 3 至 5 个工作日送达。","costUsd":0.0041,"latencyMs":716,"checks":[{"pass":true},{"pass":false},{"pass":true}],"pass":false},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","costUsd":0.0048,"latencyMs":1048,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"Estimated wait is 8 minutes.","costUsd":0.0012,"latencyMs":418,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","costUsd":0.0021,"latencyMs":738,"checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":"Our support team is reviewing ticket T-804.","costUsd":0.0034,"latencyMs":563,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true}]},{"name":"swift","summary":{"passed":6,"missing":0,"p95Ms":610,"latencyCount":8,"costUsd":0.015,"costCount":8},"rows":[{"output":"You can return your order with a receipt within 14 days of delivery.","costUsd":0.0022,"latencyMs":387,"checks":[{"pass":false},{"pass":true},{"pass":true}],"pass":false},{"output":"{\"queue\":\"billing\",\"priority\":\"normal\"}","costUsd":0.0013,"latencyMs":489,"checks":[{"pass":true,"actual":"billing"},{"pass":false,"actual":"normal"}],"pass":false},{"output":"Café 🥐","costUsd":0.0007,"latencyMs":212,"checks":[{"pass":true}],"pass":true},{"output":"预计 3 至 5 个工作日送达，周末不计入时效。","costUsd":0.0028,"latencyMs":462,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","costUsd":0.0032,"latencyMs":610,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"About 8 minutes.","costUsd":0.001,"latencyMs":268,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","costUsd":0.0018,"latencyMs":520,"checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":"Your ticket T-804 is with the support team.","costUsd":0.002,"latencyMs":409,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true}]},{"name":"careful","summary":{"passed":7,"missing":1,"p95Ms":1424,"latencyCount":6,"costUsd":null,"costCount":0},"rows":[{"output":"You can return your order with a receipt within 30 days of delivery.","latencyMs":830,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"queue\":\"billing\",\"priority\":\"high\"}","latencyMs":928,"checks":[{"pass":true,"actual":"billing"},{"pass":true,"actual":"high"}],"pass":true},{"output":"Café 🥐","latencyMs":344,"checks":[{"pass":true}],"pass":true},{"output":"预计 3 至 5 个工作日送达，周末不计入时效。","latencyMs":867,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","latencyMs":1424,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"Estimated wait is 8 minutes.","latencyMs":671,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":null,"pass":false,"checks":[{"pass":false,"error":"missing"},{"pass":false,"error":"missing"},{"pass":false,"error":"missing"}]}]}],"comparisons":[{"name":"swift","counts":{"regression":2,"improved":2,"missing":0,"passed":4,"failed":0},"states":["regression","regression","improved","improved","passed","passed","passed","passed"],"blocked":false},{"name":"careful","counts":{"regression":0,"improved":2,"missing":1,"passed":5,"failed":0},"states":["passed","passed","improved","improved","passed","passed","passed","missing"],"blocked":false}],"gate":"none","blocked":false,"demo":true}</script>
-<script>(() => {
+<script id="app">// These values come from JSON.parse. Use the same equality in Node and in an offline HTML file.
+function sameJson(first, second) {
+  const pending = [[first, second]];
+  while (pending.length) {
+    const [a, b] = pending.pop();
+    if (Object.is(a, b)) continue;
+    if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    if (keys.length !== Object.keys(b).length) return false;
+    for (const key of keys) {
+      if (!Object.hasOwn(b, key)) return false;
+      pending.push([a[key], b[key]]);
+    }
+  }
+  return true;
+}
+
+function ensure(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function fields(value, allowed, at) {
+  ensure(value && typeof value === 'object' && !Array.isArray(value), at + ' must be an object');
+  for (const key of Object.keys(value)) {
+    ensure(allowed.includes(key), at + ' contains an unknown field ' + JSON.stringify(key));
+  }
+}
+
+function label(value, at) {
+  ensure(typeof value === 'string' && value.trim() && !/[\u0000-\u001f\u007f]/.test(value),
+    at + ' must be non-empty text on one line');
+}
+
+function json(text, at) {
+  try {
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    throw new Error(at + ' must be valid JSON');
+  }
+}
+
+function validateRule(rule, at) {
+  const kinds = ['contains', 'excludes', 'equals', 'pointer'];
+  fields(rule, [...kinds, 'ignoreCase', 'is'], at);
+  const ops = kinds.filter(key => Object.hasOwn(rule, key));
+  ensure(ops.length === 1, at + ' needs exactly one operation');
+  const key = ops[0];
+  ensure(typeof rule[key] === 'string', at + '.' + key + ' must be text');
+  if (key === 'pointer') {
+    ensure(rule.pointer === '' || (rule.pointer.startsWith('/') && !/~(?![01])/.test(rule.pointer)),
+      at + ' needs a valid JSON Pointer');
+    ensure(Object.hasOwn(rule, 'is'), at + ' needs an expected value in "is"');
+    ensure(!Object.hasOwn(rule, 'ignoreCase'), at + ' cannot use ignoreCase');
+  } else {
+    ensure(!Object.hasOwn(rule, 'is'), at + ' cannot use "is"');
+    ensure(key === 'equals' || rule[key].length > 0, at + ' requires a non-empty substring');
+    ensure(!Object.hasOwn(rule, 'ignoreCase') || typeof rule.ignoreCase === 'boolean',
+      at + '.ignoreCase must be a boolean');
+  }
+}
+
+function parseSuite(text) {
+  const suite = json(text, 'Suite');
+  fields(suite, ['name', 'cases'], 'Suite');
+  label(suite.name, 'Suite name');
+  ensure(Array.isArray(suite.cases) && suite.cases.length, 'Supply at least one case');
+  const seen = new Set();
+  suite.cases.forEach((item, i) => {
+    const at = 'Case ' + (i + 1);
+    fields(item, ['id', 'prompt', 'checks'], at);
+    label(item.id, at + '.id');
+    ensure(!seen.has(item.id), at + ' has a duplicate id');
+    seen.add(item.id);
+    ensure(typeof item.prompt === 'string' && item.prompt.trim(), at + ' needs a prompt');
+    ensure(Array.isArray(item.checks) && item.checks.length, at + ' needs checks');
+    item.checks.forEach((rule, j) => validateRule(rule, at + ', check ' + (j + 1)));
+  });
+  return suite;
+}
+
+function parseRun(text, name, suite) {
+  label(name, 'Run name');
+  const known = suite && new Set(suite.cases.map(item => item.id));
+  const byId = new Map();
+  text.split(/\r\n?|\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    const at = name + ' line ' + (i + 1);
+    const row = json(line, at);
+    fields(row, ['id', 'output', 'latencyMs', 'costUsd'], at);
+    if (known) ensure(known.has(row.id), at + ' has an unknown case id');
+    else label(row.id, at + '.id');
+    ensure(!byId.has(row.id), at + ' has a duplicate case id');
+    ensure(typeof row.output === 'string', at + '.output must be text');
+    for (const key of ['latencyMs', 'costUsd']) {
+      if (Object.hasOwn(row, key)) {
+        ensure(Number.isFinite(row[key]) && row[key] >= 0, at + '.' + key + ' must be a non-negative number');
+      }
+    }
+    byId.set(row.id, row);
+  });
+  return { name, byId };
+}
+
+function lookup(root, pointer) {
+  if (pointer === '') return root;
+  let current = root;
+  for (const token of pointer.slice(1).split('/')) {
+    const key = token.replace(/~1/g, '/').replace(/~0/g, '~');
+    if (!current || typeof current !== 'object') return undefined;
+    if (Array.isArray(current) && !/^(0|[1-9]\d*)$/.test(key)) return undefined;
+    if (!Object.hasOwn(current, key)) return undefined;
+    current = current[key];
+  }
+  return current;
+}
+
+function checkRow(row, rules) {
+  if (!row) return { output: null, pass: false, checks: rules.map(() => ({ pass: false, error: 'missing' })) };
+  let root;
+  if (rules.some(rule => 'pointer' in rule)) {
+    try { root = JSON.parse(row.output); } catch { /* A malformed answer fails its JSON checks. */ }
+  }
+  const normalized = row.output.normalize('NFC');
+  const checks = rules.map(rule => {
+    if ('pointer' in rule) {
+      if (root === undefined) return { pass: false, error: 'invalidJson' };
+      const actual = lookup(root, rule.pointer);
+      if (actual === undefined) return { pass: false, error: 'absent' };
+      return { pass: sameJson(actual, rule.is), actual };
+    }
+    const op = ['equals', 'contains', 'excludes'].find(k => k in rule);
+    let answer = normalized;
+    let expected = rule[op].normalize('NFC');
+    if (rule.ignoreCase) {
+      answer = answer.toLowerCase();
+      expected = expected.toLowerCase();
+    }
+    const pass = op === 'equals' ? answer === expected :
+      op === 'contains' ? answer.includes(expected) : !answer.includes(expected);
+    return { pass };
+  });
+  const { output, costUsd, latencyMs } = row;
+  return { output, costUsd, latencyMs, checks, pass: checks.every(check => check.pass) };
+}
+
+function summarize(rows) {
+  const latency = rows.map(row => row.latencyMs).filter(Number.isFinite).sort((a, b) => a - b);
+  const costs = rows.map(row => row.costUsd).filter(Number.isFinite);
+  const sum = costs.reduce((acc, value) => acc + value, 0);
+  ensure(Number.isFinite(sum), 'Total cost exceeds the supported numeric range');
+  return {
+    passed: rows.filter(row => row.pass).length,
+    missing: rows.filter(row => row.output === null).length,
+    p95Ms: latency.length ? latency[Math.ceil(latency.length * 0.95) - 1] : null,
+    latencyCount: latency.length,
+    costUsd: costs.length ? Number(sum.toPrecision(15)) : null,
+    costCount: costs.length
+  };
+}
+
+function compareCase(base, next) {
+  if (base.output === null || next.output === null) return 'missing';
+  if (base.checks.some((check, i) => check.pass && !next.checks[i].pass)) return 'regression';
+  if (base.checks.some((check, i) => !check.pass && next.checks[i].pass)) return 'improved';
+  return next.pass ? 'passed' : 'failed';
+}
+
+function evaluate(suite, inputs, gate = 'regression') {
+  ensure(['regression', 'any', 'none'].includes(gate), 'Choose --fail-on regression, any or none');
+  ensure(inputs.length >= 2, 'Supply a baseline and at least one candidate');
+  ensure(new Set(inputs.map(run => run.name)).size === inputs.length, 'Use a unique filename stem for each run');
+  const runs = inputs.map(({ name, byId }) => {
+    const rows = suite.cases.map(item => checkRow(byId.get(item.id), item.checks));
+    return { name, summary: summarize(rows), rows };
+  });
+  const [base, ...others] = runs;
+  const comparisons = others.map(run => {
+    const states = run.rows.map((row, i) => compareCase(base.rows[i], row));
+    const counts = { regression: 0, improved: 0, missing: 0, passed: 0, failed: 0 };
+    for (const state of states) counts[state]++;
+    const blocked = gate !== 'none' && (counts.missing > 0 ||
+      (gate === 'regression' ? counts.regression > 0 : run.summary.passed < run.rows.length));
+    return { name: run.name, counts, states, blocked };
+  });
+  return { version: 1, suite, runs, comparisons, gate, blocked: comparisons.some(item => item.blocked) };
+}
+
+// With no declared expectations, a change is evidence for review, not a failed check.
+function compareText(before, after) {
+  const ids = [...new Set([...before.byId.keys(), ...after.byId.keys()])];
+  ensure(ids.length > 0, 'Supply at least one case');
+  const cases = ids.map(id => ({ id, prompt: '', checks: [] }));
+  const runs = [before, after].map(({ name, byId }) => {
+    const rows = ids.map(id => {
+      const item = byId.get(id);
+      return item ? { output: item.output, latencyMs: item.latencyMs, costUsd: item.costUsd } : { output: null };
+    });
+    const summary = summarize(rows);
+    delete summary.passed;
+    summary.present = rows.length - summary.missing;
+    return { name, summary, rows };
+  });
+  const counts = { changed: 0, identical: 0, missing: 0 };
+  const states = ids.map((id, index) => {
+    const a = runs[0].rows[index].output;
+    const b = runs[1].rows[index].output;
+    const state = a === null || b === null ? 'missing' : a === b ? 'identical' : 'changed';
+    counts[state]++;
+    return state;
+  });
+  return {
+    version: 1, mode: 'text', demo: false, gate: 'none', blocked: false,
+    suite: { name: 'Output changes', cases }, runs,
+    comparisons: [{ name: after.name, counts, states, blocked: false }]
+  };
+}
+
+const importLabels = {
+  openFiles: ['Compare JSONL', '对比 JSONL'],
+  cancel: ['Cancel', '取消'],
+  local: ['Local files · Exports include the full text.', '本地数据 · 下载文件包含全部原文。'],
+  saveHtml: ['Save HTML', '下载 HTML'], saveJson: ['Save JSON', '下载 JSON'],
+  reset: ['Restore original', '恢复原报告'],
+  format: ['Use one object per line, for example', '每行一个 JSON 对象，例如'],
+  privacy: ['Drop one file on each side or paste text. Files stay in this tab. Up to 5 MiB per input.',
+    '分别拖入文件或粘贴文本。数据只在此页面处理，每份输入最多 5 MiB。'],
+  before: ['A · Baseline', 'A · 基线组'], after: ['B · Candidate', 'B · 候选组'],
+  rulesTitle: ['Add optional checks', '添加用例规则（可选）'],
+  rulesLabel: ['Suite · JSON', '用例 · JSON'],
+  pick: ['Choose file', '选择文件'], example: ['Try example', '填入示例'],
+  clearFiles: ['Clear', '清空'], compareFiles: ['Compare →', '开始对比 →'],
+  plain: ['Match by ID and show exact text changes. Add a suite to test for regressions.',
+    '按 ID 对齐，逐字比较回答。添加用例规则后可检查回归。'],
+  checked: ['Use the suite to check for regressions and missing answers.',
+    '使用用例规则检查回归与缺失的回答。'],
+  reading: ['Reading…', '正在读取…'], fileFail: ['Cannot read this file as UTF-8.', '无法按 UTF-8 读取文件。'],
+  size: ['Use a file or text up to 5 MiB.', '文件或粘贴内容不能超过 5 MiB。'],
+  many: ['Drop one file in each box.', '每个输入框一次只放一个文件。'],
+  emptyFile: ['Supply at least one record.', '请至少提供一条记录。'],
+  limit: ['Use the CLI for more than 5,000 case IDs.', '超过 5,000 个用例 ID 时请使用命令行。'],
+  rows: ['records', '条记录'], row: ['record', '条记录'],
+  paste: ['Drop or paste JSONL', '拖入或粘贴 JSONL'],
+  changed: ['Changed', '有变化'], identical: ['Identical', '相同'],
+  present: ['Present', '有记录'], textTitle: ['Output changes', '回答变化'],
+  textMode: ['Text comparison', '文本对比'], sameText: ['Exact text match', '文本完全一致'],
+  reviewText: ['Review the two outputs. Add checks to score them.', '当前仅比较两份回答。如需判定对错，请添加用例规则。'],
+  changedOnly: ['Text differs. A change alone does not indicate a regression.', '回答文本有变化。仅凭差异无法判断是否回归。'],
+  noDetails: ['Highlighting is unavailable for this pair. Full outputs appear below.', '本组暂不支持逐词高亮，下方保留完整原文。'],
+  exported: ['Download requested. Review the text before sharing.', '已请求下载。分享前请核对文件中的原文。'],
+  exportFail: ['Could not prepare this report. Try a smaller input.', '无法生成报告，请尝试缩小输入。'],
+  compareFail: ['Could not compare these records. Check the input format.', '无法对比，请检查输入格式。'],
+  exampleLabel: ['Example', '示例']
+};
+
+function explainInput(message, chinese) {
+  if (!chinese) return message;
+  return message
+    .replace(/^Suite name/, '用例集名称').replace(/^Suite/, '用例集')
+    .replace(/^Case (\d+)/, '第 $1 条用例').replace(/, check (\d+)/, '，第 $1 条检查')
+    .replace(/^Supply at least one case$/, '请至少提供一条用例')
+    .replace(/^Total cost exceeds the supported numeric range$/, '费用总和超出可用数值范围')
+    .replace(/^(A|B) line (\d+)/, '$1 第 $2 行')
+    .replace(' must be valid JSON', ' 的 JSON 格式有误')
+    .replace(' must be an object', ' 必须是对象')
+    .replace(' contains an unknown field ', ' 出现未知字段 ')
+    .replace(' must be non-empty text on one line', ' 必须是非空单行字符串')
+    .replace(' must be text', ' 必须是字符串')
+    .replace(' must be a boolean', ' 必须是布尔值')
+    .replace(' has an unknown case id', ' 的 ID 不在用例集中')
+    .replace(' has a duplicate case id', ' 的 ID 重复')
+    .replace(' has a duplicate id', ' 的 ID 重复')
+    .replace(' must be a non-negative number', ' 必须是非负数')
+    .replace(' needs exactly one operation', ' 需要且只能有一个操作')
+    .replace(' needs a valid JSON Pointer', ' 需要有效的 JSON Pointer')
+    .replace(' needs an expected value in "is"', ' 的 is 字段缺少预期值')
+    .replace(' cannot use ', ' 不支持 ')
+    .replace(' requires a non-empty substring', ' 需要非空的子串')
+    .replace(' needs checks', ' 需要至少一个检查项')
+    .replace(' needs a prompt', ' 需要非空提示词');
+}
+
+function installImporter({ $, t, current, display, restore, cleanPage }) {
+  const dialog = $('importer');
+  const limit = 5 * 1024 * 1024;
+  const cards = Array.from(dialog.querySelectorAll('.file-card'));
+  const slots = cards.map(card => {
+    const key = card.dataset.slot;
+    return {
+      key, card, text: $(key), input: card.querySelector('input'), picker: card.querySelector('button'),
+      note: card.querySelector('.file-note'), name: '', generation: 0, busy: false, error: ''
+    };
+  });
+  let formError = null;
+  function update() {
+    let hasText = false;
+    for (const slot of slots) {
+      const { key, text, name, busy, note, picker } = slot;
+      hasText ||= Boolean(text.value);
+      picker.setAttribute('aria-label', t(key === 'rules' ? 'rulesLabel' : key) + ' · ' + t('pick'));
+      text.placeholder = key === 'rules' ?
+        '{"name":"Test","cases":[{"id":"a","prompt":"Greet","checks":[{"contains":"Hello"}]}]}' : t('paste');
+      const count = key === 'rules' ? 0 : text.value.split('\n').filter(line => line.trim()).length;
+      const caption = count ? count + ' ' + t(count === 1 ? 'row' : 'rows') : '';
+      note.textContent = busy ? t('reading') : [name, caption].filter(Boolean).join(' · ');
+      if (slot.error) note.textContent = t(slot.error);
+      note.classList.toggle('bad', Boolean(slot.error));
+      text.setAttribute('aria-invalid', String(Boolean(slot.error || formError?.slot === slot)));
+    }
+    const busy = slots.some(slot => slot.busy);
+    $('compareFiles').disabled = busy;
+    $('fillExample').hidden = hasText || busy;
+    $('strategy').textContent = t($('rules').value.trim() ? 'checked' : 'plain');
+    $('importError').textContent = formError ? formError.message : '';
+  }
+
+  function resetSlot(slot, value = '') {
+    slot.generation++;
+    slot.text.value = value;
+    slot.input.value = '';
+    slot.error = slot.name = '';
+    slot.busy = false;
+    formError = null;
+  }
+
+  function clear() {
+    slots.forEach(slot => resetSlot(slot));
+    $('rulesPanel').open = false;
+    update();
+  }
+
+  function flag(slot, message, line) {
+    if (slot.key === 'rules') $('rulesPanel').open = true;
+    formError = { slot, message };
+    update();
+    slot.text.focus();
+    if (line) {
+      const lines = slot.text.value.split('\n');
+      const start = lines.slice(0, line - 1).reduce((acc, item) => acc + item.length + 1, 0);
+      slot.text.setSelectionRange(start, start + lines[line - 1].length);
+    }
+  }
+
+  async function read(slot, files) {
+    if (!files.length) return;
+    const file = files[0];
+    const generation = ++slot.generation;
+    formError = null;
+    slot.busy = true;
+    slot.error = '';
+    update();
+    try {
+      if (files.length !== 1) throw Error('many');
+      if (file.size > limit) throw Error('size');
+      const source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      if (slot.generation !== generation) return;
+      if (!source.trim()) throw Error('emptyFile');
+      slot.text.value = source;
+      slot.name = file.name;
+    } catch (error) {
+      if (slot.generation !== generation) return;
+      slot.error = ['many', 'size', 'emptyFile'].includes(error.message) ? error.message : 'fileFail';
+    } finally {
+      if (slot.generation === generation) {
+        slot.busy = false;
+        update();
+      }
+    }
+  }
+
+  for (const slot of slots) {
+    slot.text.setAttribute('aria-describedby', 'importError ' + slot.key + 'Note');
+    slot.note.id = slot.key + 'Note';
+    slot.picker.addEventListener('click', () => slot.input.click());
+    slot.input.addEventListener('change', () => {
+      read(slot, [...slot.input.files]);
+      slot.input.value = '';
+    });
+    slot.text.addEventListener('input', () => {
+      slot.generation++;
+      slot.busy = false;
+      slot.name = slot.error = '';
+      formError = null;
+      update();
+    });
+    slot.card.addEventListener('dragover', e => {
+      if (!e.dataTransfer.types.includes('Files')) return;
+      e.preventDefault();
+      slot.card.classList.add('drag');
+    });
+    slot.card.addEventListener('dragleave', () => slot.card.classList.remove('drag'));
+    slot.card.addEventListener('drop', e => {
+      if (!e.dataTransfer.files.length) return;
+      e.preventDefault();
+      slot.card.classList.remove('drag');
+      read(slot, [...e.dataTransfer.files]);
+    });
+  }
+
+  function compare() {
+    if (slots.some(slot => slot.busy)) return;
+    let active = slots[0];
+    try {
+      for (const slot of slots) {
+        active = slot;
+        const value = slot.text.value;
+        if (slot.error) return flag(slot, t(slot.error));
+        if (slot.key !== 'rules' && !value.trim()) return flag(slot, t('emptyFile'));
+        if (value.length > limit || new Blob([value]).size > limit) return flag(slot, t('size'));
+      }
+      active = slots[2];
+      const suite = active.text.value.trim() ? parseSuite(active.text.value) : null;
+      if (suite?.cases.length > 5000) return flag(active, t('limit'));
+      const inputs = slots.slice(0, 2).map((slot, i) => {
+        active = slot;
+        const parsed = parseRun(slot.text.value, i ? 'B' : 'A', suite);
+        const stem = slot.name.replace(/\.[^.]*$/, '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+        parsed.name = stem || (i ? 'B' : 'A');
+        return parsed;
+      });
+      if (inputs[0].name === inputs[1].name) {
+        inputs.forEach((run, i) => { run.name = (i ? 'B · ' : 'A · ') + run.name; });
+      }
+      const ids = new Set([...inputs[0].byId.keys(), ...inputs[1].byId.keys()]);
+      if (ids.size > 5000) return flag(active, t('limit'));
+      const result = suite ? { ...evaluate(suite, inputs), demo: false } : compareText(...inputs);
+      display(result);
+      dialog.close();
+      $('suite').focus({ preventScroll: true });
+    } catch (error) {
+      const message = error instanceof RangeError ? t('compareFail') :
+        explainInput(error.message, document.documentElement.lang === 'zh');
+      flag(active, message, Number(error.message.match(/^[AB] line (\d+)/)?.[1]));
+    }
+  }
+
+  function save(html) {
+    try {
+      const payload = JSON.stringify(current());
+      let data = payload + '\n';
+      if (html) {
+        // Always copy the pristine shell. Never include the editor, prior data, or a live DOM snapshot.
+        const root = cleanPage.cloneNode(true);
+        root.lang = document.documentElement.lang;
+        root.querySelector('#data').textContent = payload.replace(/</g, '\\u003c');
+        data = '<!doctype html>\n' + root.outerHTML + '\n';
+      }
+      const type = html ? 'text/html' : 'application/json';
+      const url = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompt-race.' + (html ? 'html' : 'json');
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      $('saveNote').textContent = t('exported');
+    } catch {
+      $('saveNote').textContent = t('exportFail');
+    }
+  }
+
+  $('openFiles').addEventListener('click', () => {
+    formError = null;
+    update();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  $('closeFiles').addEventListener('click', () => dialog.close());
+  $('clearFiles').addEventListener('click', () => {
+    clear();
+    $('before').focus();
+  });
+  $('fillExample').addEventListener('click', () => {
+    const sample = output => JSON.stringify({ id: 'returns', output }) + '\n' +
+      JSON.stringify({ id: 'café', output: 'Café ☕' });
+    resetSlot(slots[0], sample('Return within 30 days.'));
+    resetSlot(slots[1], sample('Return within 14 days.'));
+    slots[0].name = t('exampleLabel') + ' A';
+    slots[1].name = t('exampleLabel') + ' B';
+    update();
+    $('compareFiles').focus();
+  });
+  $('compareFiles').addEventListener('click', compare);
+  dialog.addEventListener('keydown', e => {
+    if (!e.isComposing && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      compare();
+    }
+  });
+  $('resetReport').addEventListener('click', () => {
+    clear();
+    restore();
+  });
+  $('saveHtml').addEventListener('click', () => save(true));
+  $('saveJson').addEventListener('click', () => save(false));
+  return update;
+}
+
+(() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const reports = JSON.parse($('data').textContent);
-  const { suite, runs, comparisons, gate, demo } = reports;
-  const baseline = runs[0];
+  const original = JSON.parse($('data').textContent);
+  const cleanPage = document.documentElement.cloneNode(true);
+  cleanPage.querySelector('#data').textContent = '';
+  let report, suite, runs, comparisons, gate, demo, baseline, textMode;
   const dictionary = {
+    ...importLabels,
     edition: ['Offline evaluation', '离线评测'], sample: ['Synthetic demo', '模拟数据'],
     compare: ['Compare against', '选择候选组'], run: ['Run', '运行组'], score: ['Passed', '通过'],
     p95: ['p95 latency', 'p95 时延'], cost: ['Cost · USD', '费用 · 美元'],
@@ -287,7 +925,7 @@ footer { flex-wrap: wrap; row-gap: 8px; }
   const pad = i => String(i + 1).padStart(2, '0');
   const normalize = value => value.normalize('NFC').toLowerCase();
   const money = value => '$' + value;
-  const groups = ['regression', 'improved', 'missing', 'failed', 'passed'];
+  let groups;
 
   function translate() {
     document.documentElement.lang = chinese ? 'zh' : 'en';
@@ -295,6 +933,10 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     $('language').textContent = chinese ? 'English' : '中文';
     $('sample').hidden = !demo;
     $('projectLink').hidden = !demo;
+    const title = textMode ? t('textTitle') : suite.name;
+    document.title = title + ' · Prompt Race';
+    $('suite').textContent = title;
+    $('score').textContent = t(textMode ? 'present' : 'score');
     $('kicker').textContent = suite.cases.length + ' ' + t(suite.cases.length === 1 ? 'oneCase' : 'cases') + '  /  ' +
       comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
     $('find').placeholder = t('search');
@@ -302,7 +944,8 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     $('filter').setAttribute('aria-label', t('filter'));
     $('list').setAttribute('aria-label', t('review'));
     $('coverage').textContent = t('coverage');
-    $('gate').textContent = t('compared') + '  ·  --fail-on ' + gate;
+    $('gate').textContent = textMode ? t('textMode') : t('compared') + '  ·  --fail-on ' + gate;
+    updateImport();
     const filter = $('filter').value || 'all';
     $('filter').replaceChildren(...['all', ...groups].map(key => new Option(t(key), key)));
     $('filter').value = filter;
@@ -320,13 +963,13 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     const candidate = runs[choice + 1];
     const decision = gate === 'none' ? 'info' : comp.blocked ? 'block' : 'pass';
     $('decision').className = 'micro ' + decision;
-    $('decision').textContent = t(decision);
+    $('decision').textContent = t(textMode ? 'textMode' : decision);
     const rows = [baseline, candidate].map(({ summary: s, name }, index) => {
       const row = el('tr');
       const run = el('td');
       run.append(el('span', '', 'run-mark'), name);
       if (!index) run.append(el('small', t('baseline')));
-      row.append(run, el('td', s.passed + ' / ' + suite.cases.length),
+      row.append(run, el('td', (textMode ? s.present : s.passed) + ' / ' + suite.cases.length),
         metric(s.p95Ms, s.latencyCount, v => v + ' ms'), metric(s.costUsd, s.costCount, money));
       return row;
     });
@@ -426,8 +1069,9 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     const metrics = [];
     if (row.latencyMs !== undefined) metrics.push(row.latencyMs + ' ms');
     if (row.costUsd !== undefined) metrics.push(money(row.costUsd));
-    head.append(el('b', run.name), el('strong',
-      row.output === null ? t('missing') : row.pass ? '✓ ' + t('ok') : '× ' + t('fail'), row.pass ? 'ok' : 'bad'));
+    head.append(el('b', run.name));
+    if (row.output === null) head.append(el('strong', t('missing'), 'bad'));
+    else if (!textMode) head.append(el('strong', row.pass ? '✓ ' + t('ok') : '× ' + t('fail'), row.pass ? 'ok' : 'bad'));
     const body = el('p');
     body.dir = 'auto';
     if (!row.output) body.append(el('em', row.output === null ? t('unavailable') : t('blank')));
@@ -495,9 +1139,16 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     const pair = el('div', undefined, 'pair');
     const [before, after] = diff(baseline.rows[selected].output, candidate.rows[selected].output);
     pair.append(answer(baseline, before), answer(candidate, after));
+    const left = baseline.rows[selected].output;
+    const right = candidate.rows[selected].output;
+    const unmarked = left && right && left !== right && !pair.querySelector('mark');
+    if (textMode) prompt.textContent = t(state === 'identical' ? 'sameText' :
+      state === 'changed' ? 'changedOnly' : 'reviewText');
+    if (unmarked) prompt.append(' ', el('em', t('noDetails')));
     const headers = el('div', undefined, 'rule-grid cap');
     headers.append(el('span', t('checks')), el('span', baseline.name), el('span', candidate.name));
-    container.append(head, prompt, pair, headers);
+    container.append(head, prompt, pair);
+    if (!textMode) container.append(headers);
     item.checks.forEach((rule, j) => {
       const row = el('div', undefined, 'rule-grid');
       row.append(describe(rule), result(baseline.rows[selected].checks[j]), result(candidate.rows[selected].checks[j]));
@@ -511,9 +1162,30 @@ footer { flex-wrap: wrap; row-gap: 8px; }
     updateCases();
   }
 
-  document.title = suite.name + ' · Prompt Race';
-  $('suite').textContent = suite.name;
-  comparisons.forEach(({ name }, i) => $('run').append(new Option(name, String(i))));
+  function display(next, initial = false) {
+    report = next;
+    ({ suite, runs, comparisons, gate, demo } = report);
+    baseline = runs[0];
+    textMode = report.mode === 'text';
+    groups = textMode ? ['changed', 'missing', 'identical'] :
+      ['regression', 'improved', 'missing', 'failed', 'passed'];
+    choice = 0;
+    selected = 0;
+    $('run').replaceChildren(...comparisons.map(({ name }, i) => new Option(name, String(i))));
+    $('run').disabled = comparisons.length < 2;
+    $('filter').replaceChildren();
+    $('find').value = '';
+    $('session').hidden = next === original;
+    $('saveNote').textContent = '';
+    translate();
+    if (!initial) {
+      $('suite').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  const updateImport = installImporter({ $, t, current: () => report, display,
+    restore: () => display(original), cleanPage });
   $('run').addEventListener('change', () => {
     choice = Number($('run').value);
     refresh();
@@ -524,7 +1196,7 @@ footer { flex-wrap: wrap; row-gap: 8px; }
   });
   $('filter').addEventListener('change', updateCases);
   $('find').addEventListener('input', updateCases);
-  translate();
+  display(original, true);
 })();
 </script>
 </body>

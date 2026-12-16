@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseSuite, parseRun, evaluate } from '../lib/evaluate.mjs';
+import { parseSuite, parseRun, evaluate, compareText } from '../lib/evaluate.mjs';
 import { makeReport } from '../lib/report.mjs';
 
 const one = checks => parseSuite(JSON.stringify({ name: 'Review', cases: [{ id: 'a', prompt: 'Answer', checks }] }));
@@ -13,6 +13,36 @@ function compare(checks, before, after, gate) {
 }
 const sample = name => readFileSync(new URL('../examples/' + name, import.meta.url), 'utf8');
 const fixture = parseSuite(sample('support.json'));
+
+test('text-only review joins both directions by id and never assigns pass or fail', () => {
+  const left = parseRun('{"id":"甲","output":"Café","costUsd":0}\n{"id":"乙","output":""}\n{"id":"丙","output":"?","latencyMs":0}', 'A');
+  const right = parseRun('{"id":"乙","output":""}\n{"id":"甲","output":"Cafe\\u0301"}\n{"id":"丁","output":"?"}', 'B');
+  const result = compareText(left, right);
+  assert.deepEqual(result.suite.cases.map(c => c.id), ['甲', '乙', '丙', '丁']);
+  assert.deepEqual(result.comparisons[0].states, ['changed', 'identical', 'missing', 'missing']);
+  assert.deepEqual(result.runs[0].summary, { present: 3, missing: 1, costUsd: 0, costCount: 1, p95Ms: 0, latencyCount: 1 });
+  assert.equal(result.runs[1].summary.costUsd, null);
+  assert.equal(result.runs[0].rows[3].output, null);
+  assert.equal('pass' in result.runs[0].rows[0], false);
+  assert.equal(result.blocked, false);
+});
+
+test('suite-free JSONL still validates ids, output and duplicate records', () => {
+  for (const id of [undefined, null, '', '   ', 1, 'x\ny']) {
+    assert.throws(() => parseRun(JSON.stringify({ id, output: 'ok' }), 'A'), /line 1/);
+  }
+  const row = '{"id":"x","output":"?"}';
+  assert.throws(() => parseRun(row + '\n\n' + row, 'B'), /line 3.*duplicate/);
+  assert.throws(() => parseRun('{"id":"x","output":false}', 'A'), /output/);
+});
+
+test('the shared JSON comparator preserves object, array, key and number semantics', () => {
+  const rules = [{ pointer: '', is: { a: [0, { x: null }], b: [] } }];
+  const good = '{"b":[],"a":[0,{"x":null}]}';
+  for (const bad of ['{"b":{},"a":[0,{"x":null}]}', '{"a":[-0,{"x":null}],"b":[]}', '{"a":[0,{"y":null}],"b":[]}']) {
+    assert.equal(compare(rules, good, bad).blocked, true);
+  }
+});
 
 test('a flat aggregate score can conceal two regressions and two fixes', () => {
   const input = ['baseline', 'swift', 'careful'].map(name => parseRun(sample(name + '.jsonl'), name, fixture));

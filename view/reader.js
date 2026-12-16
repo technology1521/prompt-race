@@ -1,10 +1,12 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const reports = JSON.parse($('data').textContent);
-  const { suite, runs, comparisons, gate, demo } = reports;
-  const baseline = runs[0];
+  const original = JSON.parse($('data').textContent);
+  const cleanPage = document.documentElement.cloneNode(true);
+  cleanPage.querySelector('#data').textContent = '';
+  let report, suite, runs, comparisons, gate, demo, baseline, textMode;
   const dictionary = {
+    ...importLabels,
     edition: ['Offline evaluation', '离线评测'], sample: ['Synthetic demo', '模拟数据'],
     compare: ['Compare against', '选择候选组'], run: ['Run', '运行组'], score: ['Passed', '通过'],
     p95: ['p95 latency', 'p95 时延'], cost: ['Cost · USD', '费用 · 美元'],
@@ -46,7 +48,7 @@
   const pad = i => String(i + 1).padStart(2, '0');
   const normalize = value => value.normalize('NFC').toLowerCase();
   const money = value => '$' + value;
-  const groups = ['regression', 'improved', 'missing', 'failed', 'passed'];
+  let groups;
 
   function translate() {
     document.documentElement.lang = chinese ? 'zh' : 'en';
@@ -54,6 +56,10 @@
     $('language').textContent = chinese ? 'English' : '中文';
     $('sample').hidden = !demo;
     $('projectLink').hidden = !demo;
+    const title = textMode ? t('textTitle') : suite.name;
+    document.title = title + ' · Prompt Race';
+    $('suite').textContent = title;
+    $('score').textContent = t(textMode ? 'present' : 'score');
     $('kicker').textContent = suite.cases.length + ' ' + t(suite.cases.length === 1 ? 'oneCase' : 'cases') + '  /  ' +
       comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
     $('find').placeholder = t('search');
@@ -61,7 +67,8 @@
     $('filter').setAttribute('aria-label', t('filter'));
     $('list').setAttribute('aria-label', t('review'));
     $('coverage').textContent = t('coverage');
-    $('gate').textContent = t('compared') + '  ·  --fail-on ' + gate;
+    $('gate').textContent = textMode ? t('textMode') : t('compared') + '  ·  --fail-on ' + gate;
+    updateImport();
     const filter = $('filter').value || 'all';
     $('filter').replaceChildren(...['all', ...groups].map(key => new Option(t(key), key)));
     $('filter').value = filter;
@@ -79,13 +86,13 @@
     const candidate = runs[choice + 1];
     const decision = gate === 'none' ? 'info' : comp.blocked ? 'block' : 'pass';
     $('decision').className = 'micro ' + decision;
-    $('decision').textContent = t(decision);
+    $('decision').textContent = t(textMode ? 'textMode' : decision);
     const rows = [baseline, candidate].map(({ summary: s, name }, index) => {
       const row = el('tr');
       const run = el('td');
       run.append(el('span', '', 'run-mark'), name);
       if (!index) run.append(el('small', t('baseline')));
-      row.append(run, el('td', s.passed + ' / ' + suite.cases.length),
+      row.append(run, el('td', (textMode ? s.present : s.passed) + ' / ' + suite.cases.length),
         metric(s.p95Ms, s.latencyCount, v => v + ' ms'), metric(s.costUsd, s.costCount, money));
       return row;
     });
@@ -185,8 +192,9 @@
     const metrics = [];
     if (row.latencyMs !== undefined) metrics.push(row.latencyMs + ' ms');
     if (row.costUsd !== undefined) metrics.push(money(row.costUsd));
-    head.append(el('b', run.name), el('strong',
-      row.output === null ? t('missing') : row.pass ? '✓ ' + t('ok') : '× ' + t('fail'), row.pass ? 'ok' : 'bad'));
+    head.append(el('b', run.name));
+    if (row.output === null) head.append(el('strong', t('missing'), 'bad'));
+    else if (!textMode) head.append(el('strong', row.pass ? '✓ ' + t('ok') : '× ' + t('fail'), row.pass ? 'ok' : 'bad'));
     const body = el('p');
     body.dir = 'auto';
     if (!row.output) body.append(el('em', row.output === null ? t('unavailable') : t('blank')));
@@ -254,9 +262,16 @@
     const pair = el('div', undefined, 'pair');
     const [before, after] = diff(baseline.rows[selected].output, candidate.rows[selected].output);
     pair.append(answer(baseline, before), answer(candidate, after));
+    const left = baseline.rows[selected].output;
+    const right = candidate.rows[selected].output;
+    const unmarked = left && right && left !== right && !pair.querySelector('mark');
+    if (textMode) prompt.textContent = t(state === 'identical' ? 'sameText' :
+      state === 'changed' ? 'changedOnly' : 'reviewText');
+    if (unmarked) prompt.append(' ', el('em', t('noDetails')));
     const headers = el('div', undefined, 'rule-grid cap');
     headers.append(el('span', t('checks')), el('span', baseline.name), el('span', candidate.name));
-    container.append(head, prompt, pair, headers);
+    container.append(head, prompt, pair);
+    if (!textMode) container.append(headers);
     item.checks.forEach((rule, j) => {
       const row = el('div', undefined, 'rule-grid');
       row.append(describe(rule), result(baseline.rows[selected].checks[j]), result(candidate.rows[selected].checks[j]));
@@ -270,9 +285,30 @@
     updateCases();
   }
 
-  document.title = suite.name + ' · Prompt Race';
-  $('suite').textContent = suite.name;
-  comparisons.forEach(({ name }, i) => $('run').append(new Option(name, String(i))));
+  function display(next, initial = false) {
+    report = next;
+    ({ suite, runs, comparisons, gate, demo } = report);
+    baseline = runs[0];
+    textMode = report.mode === 'text';
+    groups = textMode ? ['changed', 'missing', 'identical'] :
+      ['regression', 'improved', 'missing', 'failed', 'passed'];
+    choice = 0;
+    selected = 0;
+    $('run').replaceChildren(...comparisons.map(({ name }, i) => new Option(name, String(i))));
+    $('run').disabled = comparisons.length < 2;
+    $('filter').replaceChildren();
+    $('find').value = '';
+    $('session').hidden = next === original;
+    $('saveNote').textContent = '';
+    translate();
+    if (!initial) {
+      $('suite').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  const updateImport = installImporter({ $, t, current: () => report, display,
+    restore: () => display(original), cleanPage });
   $('run').addEventListener('change', () => {
     choice = Number($('run').value);
     refresh();
@@ -283,5 +319,5 @@
   });
   $('filter').addEventListener('change', updateCases);
   $('find').addEventListener('input', updateCases);
-  translate();
+  display(original, true);
 })();

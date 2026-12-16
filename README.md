@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[Open the interactive report](https://technology1521.github.io/prompt-race/)** · [简体中文](README.zh-CN.md) · [Offline demo](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
+**[Compare JSONL in your browser](https://technology1521.github.io/prompt-race/)** · [简体中文](README.zh-CN.md) · [Offline HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
 
 **Two runs scored 6/8. One of them quietly cut the refund window from 30 days to 14.**
 
@@ -8,9 +8,20 @@ Prompt Race compares saved LLM answers check by check. Find the exact case that 
 
 ![The offline diff highlights the 30-day promise changing to 14 days, even as both runs score 6/8](docs/preview.png)
 
-## Try it offline
+## Compare two files in your browser
 
-Download the repository and open [docs/index.html](docs/index.html) in a browser. The entire report fits in one file. Switch from **swift** to **careful** to see an unanswered case and incomplete latency coverage. The examples use synthetic data.
+Open [docs/index.html](docs/index.html) after downloading the project. This single HTML file works offline. Select **Compare JSONL** and try **Try example → Compare**, or use your own saved answers.
+
+1. Drop a baseline into **A** and a candidate into **B**, or paste one JSON object per line. For a quick test, use `{"id":"a","output":"30 days"}` on the left and `{"id":"a","output":"14 days"}` on the right.
+2. Select **Compare** or press **Ctrl/⌘ + Enter**. Rows align by exact ID. Review changed, identical and missing answers, including IDs present only in B. This mode compares the decoded strings exactly, including Unicode spelling and whitespace. It assigns no score.
+3. For pass/fail checks, open **Add optional checks** and supply a suite such as [support.json](examples/support.json) with the matching [baseline](examples/baseline.jsonl) and [candidate](examples/swift.jsonl). This uses the CLI's default regression policy.
+4. **Save HTML** keeps an interactive offline report. **Save JSON** exports the full comparison, including rows hidden by filters. Both contain the current text. **Restore original** clears the import and returns to the report you opened.
+
+Files stay in your browser. The importer accepts two nonempty UTF-8 runs, with up to 5 MiB per input and 5,000 distinct case IDs in total. A format error highlights the affected line. **Esc** closes the editor and retains your draft in this tab. **Clear** empties the draft. Use the CLI for larger suites or multiple candidates.
+
+## Try the CLI
+
+In the built-in report, switch from **swift** to **careful** to see an unanswered case and incomplete latency coverage. The examples use synthetic data.
 
 With Node.js 22 or newer, generate a fresh report from the repository root. No install, credentials, network or model calls are needed.
 
