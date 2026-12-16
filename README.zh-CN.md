@@ -120,7 +120,7 @@ node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html 
 
 已有 Promptfoo 导出的 JSONL？[离线复核其中两列](examples/promptfoo/README.zh-CN.md)。示例按测试序号对齐六条乱序记录。两组都通过了 2/3，其中一组却把退货期从 30 天写成了 130 天。
 
-如果保存的是流式回答，可以用 Stream Tape [按用例对齐两组录制](examples/stream-tape/README.zh-CN.md)。两版都说等八分钟，字段却从数字 `8` 变成字符串 `"8"`。试试哪条检查能发现这个变化。
+如果保存的是流式回答，可以用 Stream Tape [按用例对齐两组录制](examples/stream-tape/README.zh-CN.md)。两版都说等八分钟，字段却从数字 `8` 变成字符串 `"8"`。试试哪条检查能发现这个变化。[把两种值放进叫号屏试试](https://technology1521.github.io/zh/notes/eight-minutes/)。
 
 如果 `See[1].` 变成了 `See.`，可以先[换三种输入和两种读法](https://technology1521.github.io/zh/notes/missing-citation/)，找出脚注在哪一步丢失。怀疑两条回复拼在一起时，[打开原始事件对照](https://technology1521.github.io/stream-tape/#sample=split&event=2&lang=zh)。
 
@@ -177,4 +177,4 @@ node race.mjs --help
 
 修改报告界面或样例后运行 `npm run sample` 更新英文示例。测试会比较现有报告和新生成的文件。可选浏览器检查可在已安装 Playwright 的环境执行 `node scripts/check-browser.mjs`，也可以依次传入 Playwright 模块绝对路径和 Chromium 可执行文件路径。截图保存在 `output/playwright/`。
 
-[MIT 许可](LICENSE) · technology1521
+[MIT 许可](LICENSE) · [technology1521](https://github.com/technology1521) · [更多离线工具](https://technology1521.github.io/zh/)

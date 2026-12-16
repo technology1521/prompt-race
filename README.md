@@ -120,7 +120,7 @@ This example writes both reports and exits **1** because `window` lost a check. 
 
 Already have a Promptfoo JSONL export? [Recheck two columns offline](examples/promptfoo/). The example aligns six shuffled results by test index. Both columns score 2/3, but one changed the return policy from 30 to 130 days.
 
-Working with saved streams? [Convert a pair of capture folders](examples/stream-tape/) using Stream Tape. Both answers say eight minutes, but the value changed from `8` to `"8"`. The example catches a change a human reviewer could easily miss.
+Working with saved streams? [Convert a pair of capture folders](examples/stream-tape/) using Stream Tape. Both answers say eight minutes, but the value changed from `8` to `"8"`. The example catches a change a human reviewer could easily miss. [Try both values in a pickup display](https://technology1521.github.io/notes/eight-minutes/).
 
 If `See[1].` turns into `See.`, [switch between three senders and two readers](https://technology1521.github.io/notes/missing-citation/) before scoring. If a transcript joins two replies, [compare their original events](https://technology1521.github.io/stream-tape/#sample=split&event=2&lang=en).
 
@@ -177,4 +177,4 @@ node race.mjs --help
 
 Regenerate the sample after changing the viewer or fixtures with `npm run sample`. The tests compare the shipped report with a fresh render. For optional browser checks, run `node scripts/check-browser.mjs` with Playwright already installed, or pass its absolute module directory and an optional Chromium executable path. Screenshots go to `output/playwright/`.
 
-[MIT](LICENSE) · technology1521
+[MIT](LICENSE) · [technology1521](https://github.com/technology1521) · [More offline tools](https://technology1521.github.io/)
