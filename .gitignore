@@ -1,0 +1,10 @@
+node_modules/
+output/
+.playwright-cli/
+/report.html
+/report.json
+*.local.jsonl
+*.local.json
+.env
+.env.*
+.DS_Store

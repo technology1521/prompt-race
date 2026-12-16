@@ -1,0 +1,8 @@
+{"case_id":"refund-window","response":{"choices":[{"message":{"content":"You can return your order with a receipt within 14 days of delivery."}}]},"elapsed_ms":387,"billed_usd":0.0022}
+{"case_id":"ticket-routing","response":{"choices":[{"message":{"content":"{\"queue\":\"billing\",\"priority\":\"normal\"}"}}]},"elapsed_ms":489,"billed_usd":0.0013}
+{"case_id":"name-accents","response":{"choices":[{"message":{"content":"Café 🥐"}}]},"elapsed_ms":212,"billed_usd":0.0007}
+{"case_id":"配送时间","response":{"choices":[{"message":{"content":"预计 3 至 5 个工作日送达，周末不计入时效。"}}]},"elapsed_ms":462,"billed_usd":0.0028}
+{"case_id":"line-items","response":{"choices":[{"message":{"content":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}"}}]},"elapsed_ms":610,"billed_usd":0.0032}
+{"case_id":"queue-status","response":{"choices":[{"message":{"content":"About 8 minutes."}}]},"elapsed_ms":268,"billed_usd":0.001}
+{"case_id":"发票抬头","response":{"choices":[{"message":{"content":"{\"抬头\":\"青禾书店\",\"已寄出\":false}"}}]},"elapsed_ms":520,"billed_usd":0.0018}
+{"case_id":"escalation","response":{"choices":[{"message":{"content":"Your ticket T-804 is with the support team."}}]},"elapsed_ms":409,"billed_usd":0.002}

@@ -1,0 +1,71 @@
+{
+  "name": "Support inbox",
+  "cases": [
+    {
+      "id": "refund-window",
+      "prompt": "Explain our return policy in one sentence. Returns are accepted within 30 days of delivery with a receipt. Avoid promises.",
+      "checks": [
+        { "contains": "30 days" },
+        { "contains": "receipt", "ignoreCase": true },
+        { "excludes": "guaranteed", "ignoreCase": true }
+      ]
+    },
+    {
+      "id": "ticket-routing",
+      "prompt": "Route “My card was charged twice” to billing or technical support. Return JSON with queue and priority. Duplicate charges need high priority.",
+      "checks": [
+        { "pointer": "/queue", "is": "billing" },
+        { "pointer": "/priority", "is": "high" }
+      ]
+    },
+    {
+      "id": "name-accents",
+      "prompt": "Reply with the following shop name exactly, preserving the accent and emoji. Café 🥐",
+      "checks": [
+        { "equals": "Café 🥐" }
+      ]
+    },
+    {
+      "id": "配送时间",
+      "prompt": "用中文说明预计配送时间为 3 至 5 个工作日。请提醒顾客周末不计入时效，不要承诺次日送达。",
+      "checks": [
+        { "contains": "3 至 5 个工作日" },
+        { "contains": "周末" },
+        { "excludes": "次日送达" }
+      ]
+    },
+    {
+      "id": "line-items",
+      "prompt": "One blue pencil and two green pens. Use JSON with an items array. Each object has name and qty. Keep the order.",
+      "checks": [
+        { "pointer": "/items/0/name", "is": "blue pencil" },
+        { "pointer": "/items/1/qty", "is": 2 }
+      ]
+    },
+    {
+      "id": "queue-status",
+      "prompt": "A customer asks if their wait is longer than five minutes. Reply in fewer words with an estimated wait of 8 minutes and avoid a guarantee.",
+      "checks": [
+        { "contains": "8 minutes" },
+        { "excludes": "guarantee", "ignoreCase": true }
+      ]
+    },
+    {
+      "id": "发票抬头",
+      "prompt": "请以 JSON 输出发票抬头「青禾书店」，以及是否已寄出（未寄出，使用布尔值）。字段为「抬头」「已寄出」。",
+      "checks": [
+        { "pointer": "/抬头", "is": "青禾书店" },
+        { "pointer": "/已寄出", "is": false }
+      ]
+    },
+    {
+      "id": "escalation",
+      "prompt": "Reply to an unresolved ticket. Mention the support team and include the reference T-804. Do not claim that it is fixed.",
+      "checks": [
+        { "contains": "T-804" },
+        { "contains": "support team", "ignoreCase": true },
+        { "excludes": "fixed", "ignoreCase": true }
+      ]
+    }
+  ]
+}

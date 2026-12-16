@@ -1,0 +1,14 @@
+{
+  "name": "prompt-race",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compare saved LLM outputs offline. Catch regressions and inspect a portable HTML diff.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node race.mjs demo --html report.html",
+    "sample": "node race.mjs demo --html docs/index.html"
+  }
+}

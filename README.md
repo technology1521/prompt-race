@@ -1,0 +1,125 @@
+# Prompt Race
+
+[简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [Input examples](examples/)
+
+**Two runs scored 6/8. One of them quietly cut the refund window from 30 days to 14.**
+
+Prompt Race compares saved LLM answers check by check. Find the exact case that broke after a prompt edit, model update or gateway change. Review the words that changed, the rule that failed, and any latency or cost you recorded.
+
+![The offline diff highlights the 30-day promise changing to 14 days, even as both runs score 6/8](docs/preview.png)
+
+## Try it offline
+
+Download the repository and open [docs/index.html](docs/index.html) in a browser. The entire report fits in one file. Switch from **swift** to **careful** to see an unanswered case and incomplete latency coverage. The examples use synthetic data.
+
+With Node.js 22 or newer, generate a fresh report from the repository root. No install, credentials, network or model calls are needed.
+
+```sh
+node race.mjs demo --html report.html
+```
+
+Open `report.html`. Use the colored case strip to jump to a change. Search prompts, case IDs or answers in the selected pair. The language switch changes the interface and leaves your saved text intact.
+
+## Compare your runs
+
+Write a UTF-8 suite such as `cases.local.json`. Each case has one unique string ID, a prompt for the reviewer and at least one check.
+
+```json
+{
+  "name": "Returns",
+  "cases": [
+    {
+      "id": "window",
+      "prompt": "Explain the 30-day return window.",
+      "checks": [
+        { "contains": "30 days" },
+        { "excludes": "guaranteed", "ignoreCase": true }
+      ]
+    },
+    {
+      "id": "route",
+      "prompt": "Route a duplicate charge to billing. Answer in JSON.",
+      "checks": [
+        { "pointer": "/labels/0", "is": "billing" }
+      ]
+    }
+  ]
+}
+```
+
+Save one JSON object per line in each run file. **The output is always a string**, even when the model returned serialized JSON. A missing line and an empty answer are different. Omit unknown latency and cost fields.
+
+`old.local.jsonl`
+
+```jsonl
+{"id":"window","output":"Return your order within 30 days.","latencyMs":580,"costUsd":0.002}
+{"id":"route","output":"{\"labels\":[\"billing\"]}"}
+```
+
+`new.local.jsonl`
+
+```jsonl
+{"id":"window","output":"Return your order within 14 days.","latencyMs":410}
+{"id":"route","output":"{\"labels\":[\"billing\"]}"}
+```
+
+```sh
+node race.mjs cases.local.json old.local.jsonl new.local.jsonl --html report.html --json report.json
+```
+
+This example writes both reports and exits **1** because `window` lost a check. Add more candidate files after the first one. Each compares to the same baseline. Give each file a distinct name excluding the last extension. Records are joined by exact ID in suite order. Duplicate or unknown IDs and extra fields fail validation.
+
+### Import an existing log
+
+The [adapter](examples/import.mjs) reads [saved envelopes](examples/recordings.jsonl) and takes text from `response.choices[0].message.content`. Edit `convert()` to match your own format. The destination must be a new file.
+
+```sh
+node examples/import.mjs examples/recordings.jsonl imported.local.jsonl
+node race.mjs examples/support.json examples/baseline.jsonl imported.local.jsonl --fail-on none --html report.html
+```
+
+To compare two gateways, capture one response per case per gateway in your own application. Keep the inputs and sampling settings comparable. Export elapsed milliseconds and billed US dollars only if your application recorded them.
+
+## Checks and CI behavior
+
+| Check | Meaning |
+| --- | --- |
+| `{"contains":"周末"}` | Include the literal substring. |
+| `{"excludes":"FREE","ignoreCase":true}` | Reject the substring after lowercasing. |
+| `{"equals":"Café 🥐"}` | Match the entire answer, including whitespace. |
+| `{"pointer":"/items/0/qty","is":2}` | Parse JSON and compare a value with its type. The string `"2"` fails. |
+
+Text checks use Unicode NFC. Optional `ignoreCase` uses JavaScript lowercase conversion. JSON checks compare parsed values exactly, ignoring object key order and preserving array order. Use an empty pointer for the root, `~1` for a slash and `~0` for a tilde in a key. The entire answer must parse as JSON. Markdown fences will fail JSON checks.
+
+| Option | When the command exits 1 |
+| --- | --- |
+| `--fail-on regression` · default for files | A previously passing check fails, or either side is missing a case. |
+| `--fail-on any` | A candidate fails any check, or either side is missing a case. |
+| `--fail-on none` · default for demo | Never. The report still lists failures. |
+
+**Exit 0** means the selected policy cleared or is informational. **Exit 2** means invalid input, invalid options or a file error. A failing gate still produces reports. Existing report files are replaced.
+
+Each case needs every check to pass. The report prioritizes missing data, then a lost check, then a gained check. An improvement may still fail another check. The HTML shows the selected candidate's gate. The process exits 1 when any candidate blocks.
+
+Use this command as a CI step with your own saved files. `--json -` writes just the JSON document to standard output. Use `--lang zh` for the Chinese summary and initial report view.
+
+```sh
+node race.mjs cases.local.json old.local.jsonl new.local.jsonl --html output/review.html --json output/review.json
+```
+
+## What the numbers mean
+
+- Latency uses nearest-rank p95 over supplied `latencyMs` values. Cost sums supplied `costUsd` values. Partial metrics show coverage. A dash means no measurements. JSON uses `null` for missing aggregates. Cost uses floating-point arithmetic and is intended for comparisons.
+- Prompts and answers are included in HTML and JSON. Review them before sharing. Use sanitized fixtures for public reports.
+- Checks cover only your stated rules. A single observation per case cannot measure sampling variance. Big suites are held in memory. Word highlighting uses the browser’s `Intl.Segmenter` when available, up to 16,000 combined UTF-16 units and 450,000 word pairs. Larger answers still display in full.
+
+## Development
+
+```sh
+node --test
+node race.mjs --help
+```
+
+Regenerate the sample after changing the viewer or fixtures with `npm run sample`. The tests compare the shipped report with a fresh render. For optional browser checks, run `node scripts/check-browser.mjs` with Playwright already installed, or pass its absolute module directory and an optional Chromium executable path. Screenshots go to `output/playwright/`.
+
+[MIT](LICENSE) · technology1521

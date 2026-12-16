@@ -1,0 +1,8 @@
+{"id":"refund-window","output":"You can return your order with a receipt within 30 days of delivery.","latencyMs":582,"costUsd":0.0038}
+{"id":"ticket-routing","output":"{\"queue\":\"billing\",\"priority\":\"high\"}","latencyMs":771,"costUsd":0.0023}
+{"id":"name-accents","output":"Cafe 🥐","latencyMs":305,"costUsd":0.0013}
+{"id":"配送时间","output":"预计 3 至 5 个工作日送达。","latencyMs":716,"costUsd":0.0041}
+{"id":"line-items","output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","latencyMs":1048,"costUsd":0.0048}
+{"id":"queue-status","output":"Estimated wait is 8 minutes.","latencyMs":418,"costUsd":0.0012}
+{"id":"发票抬头","output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","latencyMs":738,"costUsd":0.0021}
+{"id":"escalation","output":"Our support team is reviewing ticket T-804.","latencyMs":563,"costUsd":0.0034}

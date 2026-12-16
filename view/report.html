@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Prompt Race</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true">
+        <path fill="#ff6a3c" d="M0 31 13 3h23l-3.7 8H19l-1.6 3.5h11l-3.5 7h-11L9.5 31Z"/>
+        <path fill="#fbf9f3" d="M14 31h10l3.6-7h-10Zm13.6 0h10l3.6-7h-10ZM30 21.5h10l3.5-7h-10Z"/>
+      </svg>
+      Prompt Race
+    </div>
+    <div class="edition" data-i18n="edition"></div>
+    <span class="sample" id="sample" data-i18n="sample"></span>
+    <button id="language" type="button">中文</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><div class="micro" id="kicker"></div><h1 id="suite"></h1></div>
+    <label class="choose">
+      <span class="micro" data-i18n="compare"></span>
+      <select id="run"></select>
+    </label>
+  </div>
+  <section id="summary" aria-live="polite">
+    <table>
+      <thead><tr>
+        <th data-i18n="run"></th>
+        <th data-i18n="score"></th>
+        <th data-i18n="p95"></th>
+        <th data-i18n="cost"></th>
+      </tr></thead>
+      <tbody id="stats"></tbody>
+    </table>
+    <div class="contrast">
+      <div id="track"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <div class="section">
+    <h2 data-i18n="review"></h2>
+    <span id="decision" class="micro"></span>
+  </div>
+  <div class="review">
+    <aside>
+      <div class="filters">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10 10 4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          <input id="find" type="search" autocomplete="off">
+        </label>
+        <select id="filter"></select>
+      </div>
+      <nav id="list"></nav>
+      <div id="visible" class="micro"></div>
+    </aside>
+    <article id="detail" aria-live="polite"></article>
+  </div>
+  <footer>
+    <span id="coverage"></span><span id="gate"></span>
+  </footer>
+</main>
+<noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
+<script id="data" type="application/json">{{data}}</script>
+<script>{{app}}</script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Prompt Race</title>
+<style>* { box-sizing: border-box }
+:root {
+  --paper: #f5f4ee;
+  --white: #fffefa;
+  --ink: #1b2523;
+  --dull: #52605e;
+  --line: #d5d8d0;
+  --red: #ad3621;
+  --mint: #146956;
+  --serif: Georgia, 'Times New Roman', 'Noto Serif CJK SC', SimSun, serif;
+  --sans: 'Segoe UI', 'Aptos', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+body { margin: 0; color: var(--ink); font: 15px/1.45 var(--sans); background: var(--paper) }
+.wrap { width: min(1220px, 92%); margin-inline: auto }
+button, select, input { font: inherit; color: inherit; background: transparent; border: none; min-width: 0 }
+button, select { cursor: pointer }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #297edb; outline-offset: 2px }
+select { padding: 7px; border: 1px solid #b3bcb5; border-radius: 5px; background: var(--white) }
+button, input, select { -webkit-tap-highlight-color: transparent }
+svg { flex: none }
+header { background: var(--ink); color: var(--white) }
+.mast, .brand, .intro, .section, .filters, .search, .case-head, .pair-head, .controls, footer, .legend { display: flex; align-items: center }
+.mast { min-height: 66px; gap: 22px }
+.brand { gap: 10px; font: bold 24px/1 var(--sans); letter-spacing: -1px; white-space: nowrap }
+.brand svg { margin-top: 2px }
+.edition { color: #d1d8d3; border-left: 1px solid #757e7b; padding-left: 21px; font-size: 14px }
+.sample { margin-left: auto; color: #fed3b1; font: 12px var(--mono); text-transform: uppercase; letter-spacing: 1px }
+.sample::before { content: '◈'; margin-right: 6px }
+#language { border: 1px solid #737e7b; padding: 6px 13px; border-radius: 5px; font-size: 14px }
+.sample[hidden] + button { margin-left: auto }
+#language:hover { background: #3e4845 }
+.intro { justify-content: space-between; align-items: flex-end; gap: 22px; margin: 31px 0 22px }
+.micro, th, .cap, .type { font: bold 12px/1.35 var(--mono); text-transform: uppercase; letter-spacing: 1.05px; color: var(--dull) }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
+h1 { margin-top: 6px; font: 600 clamp(42px, 4.6vw, 63px)/1.02 var(--serif); letter-spacing: -.05em }
+h2 { font: 600 32px/1.15 var(--serif); letter-spacing: -.04em }
+h3 { font: 600 22px/1.3 var(--mono); letter-spacing: -.04em }
+.choose { display: grid; gap: 7px; flex: 0 0 220px; min-width: 0 }
+.choose select { font-weight: 600; padding: 8px 10px; font-size: 16px; width: 100% }
+#summary { display: grid; align-items: center; grid-template-columns: 1.28fr 1fr; gap: 32px; border-block: 2px solid var(--ink); padding: 16px 0 }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100% }
+td, th { text-align: right; padding: 5px 3px; overflow-wrap: anywhere }
+td:first-child, th:first-child { text-align: left }
+td { font-size: 16px; font-weight: 600 }
+td:first-child { max-width: 12em; font: bold 16px var(--mono) }
+tr + tr { border-top: 1px dotted #adb4ae }
+small { color: var(--dull); font: 12px var(--mono) }
+td:first-child small { margin-left: 8px }
+td:not(:first-child) small { display: block }
+.run-mark { display: inline-block; width: .85em; height: .85em; border: 2px solid var(--ink); vertical-align: -.04em; margin-right: 9px }
+tr + tr .run-mark { background: var(--ink) }
+.contrast { border-left: 1px solid #c5cac3; padding: 5px 0 5px 32px }
+#track { display: flex; gap: 3px; height: 45px; margin-bottom: 12px }
+#track[hidden] { display: none }
+#track > button { flex: 1; padding: 0; color: var(--tile-text); background: var(--tile); font: bold 15px var(--mono); border-radius: 3px }
+#track > button[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 2px }
+#track > button:hover { transform: translateY(-2px) }
+.legend { align-items: center; flex-wrap: wrap; gap: 8px 18px }
+.legend span { display: inline-flex; gap: 7px; align-items: center; font-weight: 600; font-size: 14px }
+.legend span::before { content: ''; width: 10px; height: 10px; background: var(--tile); border-radius: 2px }
+.regression { --tone: var(--red); --tile: #dc512d; --tile-text: #230d07; --pale: #ffebe1 }
+.improved { --tone: var(--mint); --tile: #247b68; --tile-text: white; --pale: #d9f0e7 }
+.passed { --tone: #48514e; --tile: #c4cec7; --tile-text: #313b38; --pale: #ecf0ec }
+.failed { --tone: #7d4a0b; --tile: #edbb5c; --tile-text: #4f3300; --pale: #fff1cd }
+.missing { --tone: #574976; --tile: #9589aa; --tile-text: #171328; --pale: #eeeaf6 }
+.section { justify-content: space-between; padding-block: 23px 14px; flex-wrap: wrap; gap: 10px }
+#decision { display: flex; align-items: center; gap: 7px; letter-spacing: .6px }
+#decision::before { content: ''; width: 7px; height: 7px; background: currentColor; border-radius: 50% }
+#decision.block { color: var(--red) }
+#decision.pass { color: var(--mint) }
+.review { display: grid; grid-template-columns: clamp(290px, 28%, 355px) minmax(0, 1fr); align-items: start; gap: 22px }
+aside, article { background: var(--white); border: 1px solid #c7cec5; border-radius: 9px; box-shadow: 0 3px 0 #142c2210 }
+aside { overflow: hidden }
+.filters { padding: 13px; gap: 7px; border-bottom: 1px solid var(--line); font-size: 14px }
+.filters select { max-width: 54%; height: 36px; padding: 4px }
+.search { gap: 7px; border: 1px solid #b3bcb5; border-radius: 5px; padding-inline: 8px; flex: 1; min-width: 0; color: var(--dull); height: 36px }
+input { width: 100%; padding: 5px 0 }
+#list { max-height: 515px; overflow-y: auto }
+.row { display: flex; align-items: center; width: 100%; gap: 11px; padding: 13px 14px; border-bottom: 1px solid #e5e8e3; position: relative; text-align: left }
+.row b { flex: 1; overflow-wrap: anywhere; font: 600 15px var(--mono); letter-spacing: -.03em }
+.row i { color: var(--dull); font: 13px var(--mono) }
+.row span { color: var(--tone); font-size: 12px; font-weight: 600 }
+.row[aria-current="true"] { background: var(--pale) }
+.row[aria-current="true"]::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone) }
+.row:hover { background: var(--pale) }
+.row:focus-visible { outline-offset: -3px }
+#visible { font-weight: 400; font-size: 11px; padding: 12px 15px }
+article { padding: 20px 23px }
+.case-head { gap: 12px; flex-wrap: wrap }
+.status { color: var(--tone); background: var(--pale); padding: 4px 9px; border-radius: 4px; font-size: 13px; font-weight: 600 }
+.controls { margin-left: auto; gap: 6px }
+.controls button { width: 34px; height: 31px; border-radius: 5px; font: 18px/1 var(--sans); border: 1px solid #c7cfc8 }
+.controls button:disabled { color: #b5bfb6; cursor: default }
+.controls button:enabled:hover { background: #ebeee8 }
+.prompt { margin-top: 12px; white-space: pre-wrap; color: #38423e; line-height: 1.55; font-size: 16px }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 18px; gap: 12px }
+.answer { padding: 14px 15px; border: 1px solid var(--line); border-radius: 6px; background: #f8f8f3; min-height: 130px }
+.pair-head { gap: 9px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px }
+.pair-head b { overflow-wrap: anywhere; font: bold 14px var(--mono) }
+.ok { color: var(--mint) }
+.bad { color: var(--red) }
+.answer p { font: 15px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; max-height: 355px; overflow-y: auto }
+.answer:first-child mark { color: #812213; background: #ffd7c9 }
+.answer:last-child mark { color: #125344; background: #bce9d9 }
+mark { border-radius: 2px; font-weight: bold }
+.footline { margin-top: 10px; font: 12px var(--mono); color: var(--dull) }
+.rule-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, .65fr)); align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 9px 0 }
+.rule-grid > :not(:first-child) { text-align: center }
+.rule-grid > * { overflow-wrap: anywhere }
+.rule-grid > div { font-weight: 600; font-size: 14px }
+.rule-grid code { font: 14px/1.5 var(--mono); white-space: pre-wrap }
+.rule-grid code b { color: var(--dull); font: 14px var(--sans); margin-right: 9px }
+.rule-grid small { display: block; margin-top: 3px }
+.empty { padding: 48px 8px; color: var(--dull); text-align: center }
+footer { padding: 22px 0 32px; justify-content: space-between; gap: 12px 28px; font-size: 13px; color: var(--dull) }
+footer span:last-child { text-align: right }
+:lang(zh) .micro, :lang(zh) th, :lang(zh) .cap { font-family: var(--sans) }
+@media (max-width: 960px) {
+  #summary { grid-template-columns: 1fr; gap: 15px }
+  .contrast { padding: 0; border: none }
+  .review { grid-template-columns: 1fr }
+  #list { max-height: 168px }
+  .row { padding-block: 10px; min-height: 42px }
+  .filters { padding: 9px }
+  #visible { padding: 8px 13px }
+  #track { height: 35px }
+}
+@media (max-width: 640px) {
+  .mast { min-height: 58px; gap: 10px }
+  .brand { font-size: 19px; gap: 6px }
+  .brand svg { width: 32px }
+  .edition { display: none }
+  .sample { font-size: 10px; white-space: normal; letter-spacing: 0 }
+  .sample::before { display: none }
+  #language { padding: 5px 8px; flex: none }
+  .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 22px 0 16px }
+  .choose { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px }
+  .micro, th, .cap { font-size: 11px; letter-spacing: .4px }
+  h2 { font-size: 28px }
+  #summary { padding-block: 9px 12px }
+  td, td:first-child { font-size: 14px; max-width: 25vw }
+  td:first-child small { display: none }
+  .run-mark { margin-right: 5px }
+  .legend { gap: 5px 12px }
+  .legend span { font-size: 13px }
+  .section { padding: 16px 0 12px }
+  .review { gap: 13px }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .answer { min-height: auto; padding: 11px }
+  article { padding: 15px 13px }
+  .case-head { gap: 8px }
+  h3 { font-size: 18px }
+  .rule-grid { gap: 6px; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, .85fr)) }
+  footer { display: grid }
+  footer span:last-child { text-align: left }
+}
+@media print {
+  #language, .filters, .controls, aside, #track { display: none }
+  .review { display: block }
+  .answer p { max-height: none }
+  header { background: white; color: black }
+  body { print-color-adjust: exact }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand">
+      <svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true">
+        <path fill="#ff6a3c" d="M0 31 13 3h23l-3.7 8H19l-1.6 3.5h11l-3.5 7h-11L9.5 31Z"/>
+        <path fill="#fbf9f3" d="M14 31h10l3.6-7h-10Zm13.6 0h10l3.6-7h-10ZM30 21.5h10l3.5-7h-10Z"/>
+      </svg>
+      Prompt Race
+    </div>
+    <div class="edition" data-i18n="edition"></div>
+    <span class="sample" id="sample" data-i18n="sample"></span>
+    <button id="language" type="button">中文</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><div class="micro" id="kicker"></div><h1 id="suite"></h1></div>
+    <label class="choose">
+      <span class="micro" data-i18n="compare"></span>
+      <select id="run"></select>
+    </label>
+  </div>
+  <section id="summary" aria-live="polite">
+    <table>
+      <thead><tr>
+        <th data-i18n="run"></th>
+        <th data-i18n="score"></th>
+        <th data-i18n="p95"></th>
+        <th data-i18n="cost"></th>
+      </tr></thead>
+      <tbody id="stats"></tbody>
+    </table>
+    <div class="contrast">
+      <div id="track"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <div class="section">
+    <h2 data-i18n="review"></h2>
+    <span id="decision" class="micro"></span>
+  </div>
+  <div class="review">
+    <aside>
+      <div class="filters">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10 10 4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          <input id="find" type="search" autocomplete="off">
+        </label>
+        <select id="filter"></select>
+      </div>
+      <nav id="list"></nav>
+      <div id="visible" class="micro"></div>
+    </aside>
+    <article id="detail" aria-live="polite"></article>
+  </div>
+  <footer>
+    <span id="coverage"></span><span id="gate"></span>
+  </footer>
+</main>
+<noscript>Enable JavaScript to inspect this local report. 请启用 JavaScript 查看此离线报告。</noscript>
+<script id="data" type="application/json">{"version":1,"suite":{"name":"Support inbox","cases":[{"id":"refund-window","prompt":"Explain our return policy in one sentence. Returns are accepted within 30 days of delivery with a receipt. Avoid promises.","checks":[{"contains":"30 days"},{"contains":"receipt","ignoreCase":true},{"excludes":"guaranteed","ignoreCase":true}]},{"id":"ticket-routing","prompt":"Route “My card was charged twice” to billing or technical support. Return JSON with queue and priority. Duplicate charges need high priority.","checks":[{"pointer":"/queue","is":"billing"},{"pointer":"/priority","is":"high"}]},{"id":"name-accents","prompt":"Reply with the following shop name exactly, preserving the accent and emoji. Café 🥐","checks":[{"equals":"Café 🥐"}]},{"id":"配送时间","prompt":"用中文说明预计配送时间为 3 至 5 个工作日。请提醒顾客周末不计入时效，不要承诺次日送达。","checks":[{"contains":"3 至 5 个工作日"},{"contains":"周末"},{"excludes":"次日送达"}]},{"id":"line-items","prompt":"One blue pencil and two green pens. Use JSON with an items array. Each object has name and qty. Keep the order.","checks":[{"pointer":"/items/0/name","is":"blue pencil"},{"pointer":"/items/1/qty","is":2}]},{"id":"queue-status","prompt":"A customer asks if their wait is longer than five minutes. Reply in fewer words with an estimated wait of 8 minutes and avoid a guarantee.","checks":[{"contains":"8 minutes"},{"excludes":"guarantee","ignoreCase":true}]},{"id":"发票抬头","prompt":"请以 JSON 输出发票抬头「青禾书店」，以及是否已寄出（未寄出，使用布尔值）。字段为「抬头」「已寄出」。","checks":[{"pointer":"/抬头","is":"青禾书店"},{"pointer":"/已寄出","is":false}]},{"id":"escalation","prompt":"Reply to an unresolved ticket. Mention the support team and include the reference T-804. Do not claim that it is fixed.","checks":[{"contains":"T-804"},{"contains":"support team","ignoreCase":true},{"excludes":"fixed","ignoreCase":true}]}]},"runs":[{"name":"baseline","summary":{"passed":6,"missing":0,"p95Ms":1048,"latencyCount":8,"costUsd":0.023,"costCount":8},"rows":[{"output":"You can return your order with a receipt within 30 days of delivery.","costUsd":0.0038,"latencyMs":582,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"queue\":\"billing\",\"priority\":\"high\"}","costUsd":0.0023,"latencyMs":771,"checks":[{"pass":true,"actual":"billing"},{"pass":true,"actual":"high"}],"pass":true},{"output":"Cafe 🥐","costUsd":0.0013,"latencyMs":305,"checks":[{"pass":false}],"pass":false},{"output":"预计 3 至 5 个工作日送达。","costUsd":0.0041,"latencyMs":716,"checks":[{"pass":true},{"pass":false},{"pass":true}],"pass":false},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","costUsd":0.0048,"latencyMs":1048,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"Estimated wait is 8 minutes.","costUsd":0.0012,"latencyMs":418,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","costUsd":0.0021,"latencyMs":738,"checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":"Our support team is reviewing ticket T-804.","costUsd":0.0034,"latencyMs":563,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true}]},{"name":"swift","summary":{"passed":6,"missing":0,"p95Ms":610,"latencyCount":8,"costUsd":0.015,"costCount":8},"rows":[{"output":"You can return your order with a receipt within 14 days of delivery.","costUsd":0.0022,"latencyMs":387,"checks":[{"pass":false},{"pass":true},{"pass":true}],"pass":false},{"output":"{\"queue\":\"billing\",\"priority\":\"normal\"}","costUsd":0.0013,"latencyMs":489,"checks":[{"pass":true,"actual":"billing"},{"pass":false,"actual":"normal"}],"pass":false},{"output":"Café 🥐","costUsd":0.0007,"latencyMs":212,"checks":[{"pass":true}],"pass":true},{"output":"预计 3 至 5 个工作日送达，周末不计入时效。","costUsd":0.0028,"latencyMs":462,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","costUsd":0.0032,"latencyMs":610,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"About 8 minutes.","costUsd":0.001,"latencyMs":268,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","costUsd":0.0018,"latencyMs":520,"checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":"Your ticket T-804 is with the support team.","costUsd":0.002,"latencyMs":409,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true}]},{"name":"careful","summary":{"passed":7,"missing":1,"p95Ms":1424,"latencyCount":6,"costUsd":null,"costCount":0},"rows":[{"output":"You can return your order with a receipt within 30 days of delivery.","latencyMs":830,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"queue\":\"billing\",\"priority\":\"high\"}","latencyMs":928,"checks":[{"pass":true,"actual":"billing"},{"pass":true,"actual":"high"}],"pass":true},{"output":"Café 🥐","latencyMs":344,"checks":[{"pass":true}],"pass":true},{"output":"预计 3 至 5 个工作日送达，周末不计入时效。","latencyMs":867,"checks":[{"pass":true},{"pass":true},{"pass":true}],"pass":true},{"output":"{\"items\":[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","latencyMs":1424,"checks":[{"pass":true,"actual":"blue pencil"},{"pass":true,"actual":2}],"pass":true},{"output":"Estimated wait is 8 minutes.","latencyMs":671,"checks":[{"pass":true},{"pass":true}],"pass":true},{"output":"{\"抬头\":\"青禾书店\",\"已寄出\":false}","checks":[{"pass":true,"actual":"青禾书店"},{"pass":true,"actual":false}],"pass":true},{"output":null,"pass":false,"checks":[{"pass":false,"error":"missing"},{"pass":false,"error":"missing"},{"pass":false,"error":"missing"}]}]}],"comparisons":[{"name":"swift","counts":{"regression":2,"improved":2,"missing":0,"passed":4,"failed":0},"states":["regression","regression","improved","improved","passed","passed","passed","passed"],"blocked":false},{"name":"careful","counts":{"regression":0,"improved":2,"missing":1,"passed":5,"failed":0},"states":["passed","passed","improved","improved","passed","passed","passed","missing"],"blocked":false}],"gate":"none","blocked":false,"demo":true}</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reports = JSON.parse($('data').textContent);
+  const { suite, runs, comparisons, gate, demo } = reports;
+  const baseline = runs[0];
+  const dictionary = {
+    edition: ['Offline evaluation', '离线评测'], sample: ['Synthetic demo', '模拟数据'],
+    compare: ['Compare against', '选择候选组'], run: ['Run', '运行组'], score: ['Passed', '通过'],
+    p95: ['p95 latency', 'p95 时延'], cost: ['Cost · USD', '费用 · 美元'],
+    review: ['Case review', '逐题审阅'], regression: ['Regressed', '回归'], improved: ['Improved', '改善'],
+    missing: ['Missing', '缺失'], passed: ['Both pass', '均通过'], failed: ['Still failing', '仍失败'],
+    all: ['All cases', '所有用例'], search: ['Find a case', '搜索用例'], filter: ['Filter cases', '筛选用例'],
+    candidates: ['candidates', '个候选组'], cases: ['cases', '条用例'], baseline: ['base', '基线'],
+    empty: ['No matches. Try another filter or search.', '没有匹配的结果，请调整筛选条件或搜索词。'],
+    previous: ['Previous case', '上一题'], next: ['Next case', '下一题'],
+    contains: ['Contains', '包含'], excludes: ['Excludes', '不含'], equals: ['Equals', '等于'],
+    ignore: ['ignore case', '忽略大小写'], checks: ['Checks', '检查项'], actual: ['Got', '实际'],
+    info: ['Report only', '仅报告'], pass: ['Gate passed', '检查通过'], block: ['Gate blocked', '检查未通过'],
+    absent: ['Path absent', '路径缺失'], invalidJson: ['Invalid JSON', 'JSON 无效'],
+    unavailable: ['No saved answer', '没有保存的回答'], blank: ['Empty string', '空字符串'],
+    coverage: ['A dash means no data. Fractions below metrics show partial coverage.', '横线表示没有数据，指标下方的分数表示部分用例有记录。'],
+    focus: ['Inspect', '查看'], ok: ['Pass', '通过'], fail: ['Fail', '失败'], root: ['Root', '根节点'],
+    unchanged: ['Showing', '显示'], compared: ['Selected candidate', '当前候选组'],
+    single: ['candidate', '个候选组'], oneCase: ['case', '条用例']
+  };
+  let chinese = document.documentElement.lang === 'zh';
+  let choice = 0;
+  let selected = 0;
+  let active = [];
+  const t = key => dictionary[key][chinese ? 1 : 0];
+  const el = (tag, content, cls) => {
+    const element = document.createElement(tag);
+    if (content !== undefined) element.textContent = content;
+    if (cls) element.className = cls;
+    return element;
+  };
+  const btn = (label, title, listener, style) => {
+    const b = el('button', label, style);
+    b.type = 'button';
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.addEventListener('click', listener);
+    return b;
+  };
+  const pad = i => String(i + 1).padStart(2, '0');
+  const normalize = value => value.normalize('NFC').toLowerCase();
+  const money = value => '$' + value;
+  const groups = ['regression', 'improved', 'missing', 'failed', 'passed'];
+
+  function translate() {
+    document.documentElement.lang = chinese ? 'zh' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
+    $('language').textContent = chinese ? 'English' : '中文';
+    $('sample').hidden = !demo;
+    $('kicker').textContent = suite.cases.length + ' ' + t(suite.cases.length === 1 ? 'oneCase' : 'cases') + '  /  ' +
+      comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
+    $('find').placeholder = t('search');
+    $('find').setAttribute('aria-label', t('search'));
+    $('filter').setAttribute('aria-label', t('filter'));
+    $('list').setAttribute('aria-label', t('review'));
+    $('coverage').textContent = t('coverage');
+    $('gate').textContent = t('compared') + '  ·  --fail-on ' + gate;
+    const filter = $('filter').value || 'all';
+    $('filter').replaceChildren(...['all', ...groups].map(key => new Option(t(key), key)));
+    $('filter').value = filter;
+    refresh();
+  }
+
+  function metric(value, count, format) {
+    const cell = el('td', value === null ? '—' : format(value));
+    if (count > 0 && count !== suite.cases.length) cell.append(el('small', count + '/' + suite.cases.length));
+    return cell;
+  }
+
+  function drawSummary() {
+    const comp = comparisons[choice];
+    const candidate = runs[choice + 1];
+    const decision = gate === 'none' ? 'info' : comp.blocked ? 'block' : 'pass';
+    $('decision').className = 'micro ' + decision;
+    $('decision').textContent = t(decision);
+    const rows = [baseline, candidate].map(({ summary: s, name }, index) => {
+      const row = el('tr');
+      const run = el('td');
+      run.append(el('span', '', 'run-mark'), name);
+      if (!index) run.append(el('small', t('baseline')));
+      row.append(run, el('td', s.passed + ' / ' + suite.cases.length),
+        metric(s.p95Ms, s.latencyCount, v => v + ' ms'), metric(s.costUsd, s.costCount, money));
+      return row;
+    });
+    $('stats').replaceChildren(...rows);
+    $('legend').replaceChildren(...groups.filter(key => comp.counts[key])
+      .map(key => el('span', comp.counts[key] + ' ' + t(key), key)));
+    const track = $('track');
+    track.replaceChildren();
+    track.hidden = suite.cases.length > 40;
+    if (track.hidden) return;
+    comp.states.forEach((state, i) => {
+      const title = t('focus') + ' ' + suite.cases[i].id + ' · ' + t(state);
+      const tab = btn(suite.cases.length > 12 ? '' : pad(i), title, () => {
+        $('filter').value = 'all';
+        $('find').value = '';
+        selected = i;
+        updateCases();
+        focusDetail();
+      }, state);
+      tab.dataset.index = i;
+      track.append(tab);
+    });
+  }
+
+  function focusDetail() {
+    const heading = $('detail').querySelector('h3');
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    if (window.innerWidth < 961 || heading.getBoundingClientRect().bottom > innerHeight - 140) {
+      $('detail').scrollIntoView({ block: 'start' });
+    }
+  }
+
+  function updateCases() {
+    const { states } = comparisons[choice];
+    const filter = $('filter').value;
+    const term = normalize($('find').value.trim());
+    active = [];
+    const list = document.createDocumentFragment();
+    suite.cases.forEach(({ id, prompt }, i) => {
+      const state = states[i];
+      if (filter !== 'all' && state !== filter) return;
+      if (term && ![id, prompt, baseline.rows[i].output, runs[choice + 1].rows[i].output]
+        .some(text => text && normalize(text).includes(term))) return;
+      active.push(i);
+      const b = el('button', undefined, 'row ' + state);
+      b.type = 'button';
+      b.dataset.index = i;
+      b.append(el('i', pad(i)), el('b', id), el('span', t(state)));
+      b.addEventListener('click', () => {
+        selected = i;
+        drawCase();
+        if (window.innerWidth < 961) focusDetail();
+      });
+      list.append(b);
+    });
+    $('visible').textContent = t('unchanged') + ' ' + active.length + ' / ' + suite.cases.length;
+    if (!active.includes(selected)) selected = active[0] ?? -1;
+    $('list').replaceChildren(list);
+    drawCase();
+  }
+
+  // Align words by their longest common subsequence. Bound memory on long responses.
+  function diff(left, right) {
+    if (!left || !right || left === right) return [[left], [right]];
+    const segments = text => Array.from(new Intl.Segmenter('en', { granularity: 'word' }).segment(text), s => s.segment);
+    if (!Intl.Segmenter || left.length + right.length > 16000) return [[left], [right]];
+    const a = segments(left);
+    const b = segments(right);
+    if (a.length * b.length > 450000) return [[left], [right]];
+    const grid = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+    for (let i = a.length - 1; i >= 0; i--) {
+      for (let j = b.length - 1; j >= 0; j--) {
+        grid[i][j] = a[i] === b[j] ? 1 + grid[i + 1][j + 1] : Math.max(grid[i + 1][j], grid[i][j + 1]);
+      }
+    }
+    const old = [];
+    const fresh = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (a[i] === b[j]) {
+        old.push(a[i++]);
+        fresh.push(b[j++]);
+      } else if (j === b.length || (i < a.length && grid[i + 1][j] >= grid[i][j + 1])) {
+        old.push(el('mark', a[i++]));
+      } else {
+        fresh.push(el('mark', b[j++]));
+      }
+    }
+    return [old, fresh];
+  }
+
+  function answer(run, content) {
+    const row = run.rows[selected];
+    const card = el('section', undefined, 'answer');
+    const head = el('div', undefined, 'pair-head');
+    const metrics = [];
+    if (row.latencyMs !== undefined) metrics.push(row.latencyMs + ' ms');
+    if (row.costUsd !== undefined) metrics.push(money(row.costUsd));
+    head.append(el('b', run.name), el('strong',
+      row.output === null ? t('missing') : row.pass ? '✓ ' + t('ok') : '× ' + t('fail'), row.pass ? 'ok' : 'bad'));
+    const body = el('p');
+    body.dir = 'auto';
+    if (!row.output) body.append(el('em', row.output === null ? t('unavailable') : t('blank')));
+    else body.append(...content);
+    card.append(head, body);
+    if (metrics.length) card.append(el('div', metrics.join('  ·  '), 'footline'));
+    return card;
+  }
+
+  function describe(rule) {
+    const node = el('code');
+    if ('pointer' in rule) node.textContent = (rule.pointer || t('root')) + ' = ' + JSON.stringify(rule.is);
+    else {
+      const kind = ['equals', 'contains', 'excludes'].find(k => k in rule);
+      node.append(el('b', t(kind)), JSON.stringify(rule[kind]));
+      if (rule.ignoreCase) node.append(el('small', t('ignore')));
+    }
+    return node;
+  }
+
+  function result(check) {
+    const node = el('div', check.pass ? '✓ ' + t('ok') : '× ' + t('fail'), check.pass ? 'ok' : 'bad');
+    if (check.error) node.append(el('small', t(check.error)));
+    if (!check.pass && Object.hasOwn(check, 'actual')) node.append(el('small', t('actual') + ' ' + JSON.stringify(check.actual)));
+    return node;
+  }
+
+  function drawCase(focus = '') {
+    document.querySelectorAll('[data-index]').forEach(n => {
+      n.setAttribute('aria-current', String(Number(n.dataset.index) === selected));
+    });
+    const container = $('detail');
+    container.replaceChildren();
+    if (selected === -1) {
+      container.append(el('p', t('empty'), 'empty'));
+      return;
+    }
+    const state = comparisons[choice].states[selected];
+    const item = suite.cases[selected];
+    const candidate = runs[choice + 1];
+    const head = el('div', undefined, 'case-head');
+    const title = el('h3', item.id);
+    title.tabIndex = -1;
+    head.append(title, el('span', t(state), 'status ' + state));
+    const controls = el('div', undefined, 'controls');
+    for (const [dir, offset, arrow] of [['previous', -1, '←'], ['next', 1, '→']]) {
+      const target = active[active.indexOf(selected) + offset];
+      const b = btn(arrow, t(dir), () => {
+        selected = target;
+        drawCase(dir);
+        const row = $('list').querySelector('[aria-current="true"]');
+        if (row) {
+          const list = $('list');
+          const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+          if (offset < 0 || offset + row.offsetHeight > list.clientHeight) list.scrollTop += offset;
+        }
+      });
+      b.id = dir;
+      b.disabled = target === undefined;
+      controls.append(b);
+    }
+    head.append(controls);
+    const prompt = el('p', item.prompt, 'prompt');
+    prompt.dir = 'auto';
+    const pair = el('div', undefined, 'pair');
+    const [before, after] = diff(baseline.rows[selected].output, candidate.rows[selected].output);
+    pair.append(answer(baseline, before), answer(candidate, after));
+    const headers = el('div', undefined, 'rule-grid cap');
+    headers.append(el('span', t('checks')), el('span', baseline.name), el('span', candidate.name));
+    container.append(head, prompt, pair, headers);
+    item.checks.forEach((rule, j) => {
+      const row = el('div', undefined, 'rule-grid');
+      row.append(describe(rule), result(baseline.rows[selected].checks[j]), result(candidate.rows[selected].checks[j]));
+      container.append(row);
+    });
+    if (focus) ($(focus).disabled ? title : $(focus)).focus({ preventScroll: true });
+  }
+
+  function refresh() {
+    drawSummary();
+    updateCases();
+  }
+
+  document.title = suite.name + ' · Prompt Race';
+  $('suite').textContent = suite.name;
+  comparisons.forEach(({ name }, i) => $('run').append(new Option(name, String(i))));
+  $('run').addEventListener('change', () => {
+    choice = Number($('run').value);
+    refresh();
+  });
+  $('language').addEventListener('click', () => {
+    chinese = !chinese;
+    translate();
+  });
+  $('filter').addEventListener('change', updateCases);
+  $('find').addEventListener('input', updateCases);
+  translate();
+})();
+</script>
+</body>
+</html>

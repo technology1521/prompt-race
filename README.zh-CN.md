@@ -1,0 +1,125 @@
+# Prompt Race
+
+[English](README.md) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
+
+**两次评测都是 8 题通过 6 题，但其中一版把 30 天退货期写成了 14 天。**
+
+修改提示词、切换模型或更换 API 网关后，Prompt Race 可以离线比较已保存的回答，逐条指出哪项要求失效、哪些词发生了变化。已有时延和费用记录也可以一起查看。
+
+![两组回答的通过数相同，离线报告高亮了从 30 天变成 14 天的退货条款](docs/preview.png)
+
+## 直接试用
+
+下载仓库，在浏览器里双击打开 [docs/index.html](docs/index.html)，点右上角「中文」。切换候选组到 **careful**，可以看到一条缺失的回答和不完整的时延记录。示例中的回答、价格和耗时均为模拟数据。
+
+要重新生成报告，请在仓库根目录使用 Node.js 22 或更高版本执行以下命令。全程离线，无需安装依赖或提供密钥。
+
+```sh
+node race.mjs demo --lang zh --html report.html
+```
+
+双击打开 `report.html`，点彩色编号可以跳到具体用例。搜索框可查找当前两组的回答、用例 ID 和提示词。换语言只会切换界面，原始记录保持原样。
+
+## 比较自己的回答
+
+先把用例保存为 UTF-8 文件 `cases.local.json`。每条用例需要唯一的字符串 ID、供审阅的提示词和至少一项检查。
+
+```json
+{
+  "name": "售后客服",
+  "cases": [
+    {
+      "id": "退货期限",
+      "prompt": "请说明可以在 30 天内退货。",
+      "checks": [
+        { "contains": "30 天" },
+        { "excludes": "无条件" }
+      ]
+    },
+    {
+      "id": "工单分流",
+      "prompt": "将重复扣费工单分到财务组，请返回 JSON。",
+      "checks": [
+        { "pointer": "/标签/0", "is": "财务" }
+      ]
+    }
+  ]
+}
+```
+
+每组结果保存为一个 JSONL 文件，每行一条记录。**output 必须是字符串**，结构化回答需要按 JSON 字符串转义。缺少整条记录与返回空字符串分别处理。未记录耗时或费用时省略对应字段。
+
+`old.local.jsonl`
+
+```jsonl
+{"id":"退货期限","output":"您可以在 30 天内退货。","latencyMs":580,"costUsd":0.002}
+{"id":"工单分流","output":"{\"标签\":[\"财务\"]}"}
+```
+
+`new.local.jsonl`
+
+```jsonl
+{"id":"退货期限","output":"您可以在 14 天内退货。","latencyMs":410}
+{"id":"工单分流","output":"{\"标签\":[\"财务\"]}"}
+```
+
+```sh
+node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html report.html --json report.json
+```
+
+示例会写出两份报告，因退货期限出错返回退出码 **1**。可以继续追加更多候选文件，它们都与第一组基线比较。各组文件去掉最后一个扩展名后，名称必须互不相同。工具按 ID 精确匹配，按用例顺序展示。出现重复 ID、未知 ID 或多余字段时会提示输入错误。
+
+### 导入程序已有的日志
+
+[导入脚本](examples/import.mjs) 从[示例记录](examples/recordings.jsonl) 的 `response.choices[0].message.content` 读取文本。根据自己的日志格式修改 `convert()` 即可。为保护原始数据，导入脚本要求目标文件尚不存在。
+
+```sh
+node examples/import.mjs examples/recordings.jsonl imported.local.jsonl
+node race.mjs examples/support.json examples/baseline.jsonl imported.local.jsonl --lang zh --fail-on none --html report.html
+```
+
+对比两个网关时，请用自己的程序为每个网关、每条用例各保存一份回答。尽量保持输入和采样参数一致。仅在程序有实际记录时填写毫秒耗时和美元费用。
+
+## 检查规则与 CI
+
+| 检查 | 判断方式 |
+| --- | --- |
+| `{"contains":"周末"}` | 必须包含指定的连续文本。 |
+| `{"excludes":"FREE","ignoreCase":true}` | 转为小写后不得出现指定文本。 |
+| `{"equals":"Café 🥐"}` | 整段回答匹配，包括空格和换行。 |
+| `{"pointer":"/items/0/qty","is":2}` | 读取嵌套 JSON 值，比较类型和值。字符串 `"2"` 不通过。 |
+
+文本检查统一使用 Unicode NFC。可选的 `ignoreCase` 使用 JavaScript 小写转换。JSON 检查按解析后的值精确比较，忽略对象字段顺序，保留数组顺序。空路径代表根节点，键名中的斜杠写成 `~1`，波浪号写成 `~0`。带 Markdown 代码围栏的回答无法直接解析为 JSON。
+
+| 选项 | 返回退出码 1 的条件 |
+| --- | --- |
+| `--fail-on regression`，文件模式默认 | 有任意一项检查由通过变为失败，或任一组缺少记录。 |
+| `--fail-on any` | 候选组有任意一项检查失败，或任一组缺少记录。 |
+| `--fail-on none`，演示模式默认 | 仅生成报告，仍显示各项失败。 |
+
+**退出码 0** 表示符合当前策略或仅生成报告。**退出码 2** 表示输入、参数或文件读写出错。退出码 1 时报告仍然可用。已有的报告文件会被替换。
+
+一题需要全部检查都通过才算答对。状态优先级依次为缺失、回归、改善。改善的用例也可能存在其他失败项。HTML 显示当前所选候选组的检查结果。任意候选组触发失败条件时，进程都会返回 1。
+
+把下列命令放入 CI 即可。改用 `--json -` 可以让标准输出只包含 JSON。
+
+```sh
+node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html output/review.html --json output/review.json
+```
+
+## 指标与边界
+
+- p95 只使用已记录的 `latencyMs`，按升序取第 ⌈0.95 × 样本数⌉ 个值。费用汇总已记录的 `costUsd`。只有部分记录时会显示覆盖比例。没有记录时显示横线，JSON 汇总值为 `null`。费用采用浮点计算，适合比较。
+- HTML 和 JSON 报告内含提示词及回答原文。分享前检查内容，公开报告请使用脱敏样例。
+- 工具只评估明确写入的规则。每题只有一条记录，无法据此计算多次采样的波动。所有输入会加载到内存。浏览器支持 `Intl.Segmenter` 时，两段文本合计不超过 16,000 个 UTF-16 单元且分词数量乘积不超过 450,000 才逐词高亮。更长的回答仍会完整展示。
+
+## 开发
+
+```sh
+node --test
+node race.mjs --help
+```
+
+修改报告界面或样例后运行 `npm run sample` 更新英文示例。测试会比较现有报告和新生成的文件。可选浏览器检查可在已安装 Playwright 的环境执行 `node scripts/check-browser.mjs`，也可以依次传入 Playwright 模块绝对路径和 Chromium 可执行文件路径。截图保存在 `output/playwright/`。
+
+[MIT 许可](LICENSE) · technology1521
