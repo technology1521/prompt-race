@@ -104,6 +104,11 @@ article { padding: 20px 23px }
 .answer:first-child mark { color: #812213; background: #ffd7c9 }
 .answer:last-child mark { color: #125344; background: #bce9d9 }
 mark { border-radius: 2px; font-weight: bold }
+.whitespace { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; color: var(--dull); font-size: 13px }
+.whitespace button { border: 1px solid var(--mint); color: var(--mint); border-radius: 5px; padding: 8px 10px; font-size: 14px; font-weight: 600 }
+.whitespace button[aria-pressed=true] { background: var(--mint); color: var(--white) }
+.reveal-spaces mark[data-space] { white-space: normal; font-size: 0 }
+.reveal-spaces mark[data-space]::before { content: attr(data-space); font: bold 13px/1.6 var(--mono); padding: 2px 4px; margin: 0 2px; border-radius: 3px; background: inherit; white-space: normal; overflow-wrap: anywhere }
 .footline { margin-top: 10px; font: 12px var(--mono); color: var(--dull) }
 .rule-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, .65fr)); align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 9px 0 }
 .rule-grid > :not(:first-child) { text-align: center }

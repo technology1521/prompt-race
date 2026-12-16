@@ -19,6 +19,8 @@ Open [docs/index.html](docs/index.html) after downloading the project. This sing
 
 Files stay in your browser. The importer accepts two nonempty UTF-8 runs, with up to 5 MiB per input and 5,000 distinct case IDs in total. A format error highlights the affected line. **Esc** closes the editor and retains your draft in this tab. **Clear** empties the draft. Use the CLI for larger suites or multiple candidates.
 
+For a small comparison, try `{"id":"water","output":"Harbor"}` in A and `{"id":"water","output":"Harbor\n"}` in B. The **LF** label marks the extra newline. Toggle **Show changed whitespace** to read the original answer. A space appears as **SP**, a tab as **TAB** and a carriage return as **CR**. Labels are visual aids. Saved JSON keeps each original string. Very large edits can fall back to plain text.
+
 ## Pick a favorite before you see the names
 
 [Review four sample pairs](https://technology1521.github.io/prompt-race/#blind) or choose **Blind review → Try 4 cases** in the offline report. In one pair a courier promises Friday delivery. Which answer would you send to a customer?

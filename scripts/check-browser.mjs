@@ -14,6 +14,7 @@ const browser = await chromium.launch({ executablePath: process.argv[3] || undef
 try {
   const context = await browser.newContext({ offline: true, acceptDownloads: true,
     viewport: { width: 1380, height: 930 } });
+  await context.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   const page = await context.newPage();
   const errors = [];
   const requests = [];
@@ -334,9 +335,52 @@ try {
   await page.reload();
   await $('#judge').waitFor();
   assert.equal(await text('#reviewTitle'), '哪一份回答更好？');
+  await page.goto(demoURL + '?lang=zh');
+  assert.equal(await $('html').getAttribute('lang'), 'zh');
+  const whitespace = [
+    ['Harbor', 'Harbor\n', 'LF'],
+    ['夜航\t', '夜航', 'TAB'],
+    ['in  port', 'in port', 'SP × 2'],
+    ['line\r\n', 'line\n', 'CR LF'],
+    ['', '\u00a0', 'NBSP'],
+    ['x'.repeat(18000), 'x'.repeat(18000)+'\n', 'LF'],
+    ['⚓\u200b', '⚓', 'U+200B']
+  ];
+  await enter();
+  for (const [i, key] of ['before', 'after'].entries()) {
+    await $('#'+key).fill(whitespace.map((pair, j) => row('case-'+j, pair[i])).join('\n'));
+  }
+  await $('#compareFiles').click();
+  const visibleLabels = () => $('.answer mark[data-space]').evaluateAll(nodes => nodes.map(n => ({
+    label: n.dataset.space, width: n.getBoundingClientRect().width, painted: getComputedStyle(n, '::before').content
+  })));
+  for (const [i, [a,b,label]] of whitespace.entries()) {
+    await $('.row').nth(i).click();
+    const labels = await visibleLabels();
+    assert(labels.some(m => m.label === label && m.width > 8 && m.painted.includes(label)), JSON.stringify(labels));
+    assert.deepEqual(await $('.answer p').allTextContents(), [a || '空字符串', b]);
+    assert(await $('html').evaluate(doc => doc.scrollWidth<=innerWidth));
+  }
+  await $('.row').first().click();
+  await $('.whitespace button').click();
+  assert.equal((await visibleLabels())[0].painted,'none');
+  assert.equal(await $('.answer p').last().textContent(), 'Harbor\n');
+  await $('.whitespace button').click();
+  const exported = JSON.parse(readFileSync(await download('#saveJson'),'utf8'));
+  for (const [i,pair] of whitespace.entries()) {
+    assert.deepEqual(exported.runs.map(run => run.rows[i].output),pair.slice(0,2));
+  }
+  const saved = await download('#saveHtml');
+  await page.goto(pathToFileURL(saved).href);
+  assert.equal(await $('html').getAttribute('lang'), 'zh');
+  assert.equal((await visibleLabels())[0].label,'LF');
+  await page.setViewportSize({width:1180,height:870});
+  await $('#language').click();
+  assert.equal(await text('.whitespace button'),'Show changed whitespace');
+  await screen('whitespace');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
-  console.log('Chromium ' + browser.version() + ' verified 12 report, 14 importer and 12 blind layouts, drag/drop, keyboard, validation, reset, two HTML round trips, CLI parity, offline voting, save/restore and reveal. Zero external requests.');
+  console.log('Chromium ' + browser.version() + ' verified 12 report, 14 importer and 12 blind layouts, seven whitespace pairs, drag/drop, keyboard, validation, reset, three HTML round trips, CLI parity, offline voting, save/restore and reveal. Zero external requests.');
 } finally {
   await browser.close();
 }

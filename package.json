@@ -1,6 +1,6 @@
 {
   "name": "prompt-race",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Compare saved LLM outputs offline. Catch regressions and inspect a portable HTML diff.",
   "type": "module",

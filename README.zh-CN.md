@@ -1,6 +1,6 @@
 # Prompt Race
 
-**[浏览器对比 JSONL](https://technology1521.github.io/prompt-race/)** · **[直接试评 4 题](https://technology1521.github.io/prompt-race/#blind-zh)** · [English](README.md) · [下载离线 HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
+**[浏览器对比 JSONL](https://technology1521.github.io/prompt-race/?lang=zh)** · **[直接试评 4 题](https://technology1521.github.io/prompt-race/#blind-zh)** · [English](README.md) · [下载离线 HTML](https://github.com/technology1521/prompt-race/releases/latest/download/prompt-race-demo.html) · [下载 ZIP](https://github.com/technology1521/prompt-race/archive/refs/heads/main.zip) · [输入文件示例](examples/)
 
 **两次评测都是 8 题通过 6 题，但其中一版把 30 天退货期写成了 14 天。**
 
@@ -18,6 +18,8 @@
 4. 「下载 HTML」保存可交互的离线报告。「下载 JSON」保存全部逐项结果，包含被筛选隐藏的行。两者都含当前对比原文。「恢复原报告」会清空导入内容，回到打开页面时的状态。
 
 文件只在本地浏览器处理。两组 JSONL 都要有记录，使用 UTF-8 编码。每份输入最多 5 MiB，合计最多 5,000 个不同的用例 ID。JSONL 格式错误时会选中对应行。按 **Esc** 关闭编辑器会在当前标签页保留草稿，点「清空」可清除草稿。比较更大的用例集或多组候选时可使用命令行。
+
+试试把 `{"id":"water","output":"Harbor"}` 放进 A，把 `{"id":"water","output":"Harbor\n"}` 放进 B。末尾多出的换行会显示为 **LF**。关闭「标出变化的空白字符」可直接看原文。**SP** 表示空格，**TAB** 表示制表符，**CR** 表示回车。标记只改变显示，下载的 JSON 保留原始字符串。差异过大时可能只显示原文。
 
 ## 先选回答，再看来源
 

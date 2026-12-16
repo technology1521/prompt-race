@@ -21,13 +21,17 @@
     ignore: ['ignore case', '忽略大小写'], checks: ['Checks', '检查项'], actual: ['Got', '实际'],
     info: ['Report only', '仅报告'], pass: ['Gate passed', '检查通过'], block: ['Gate blocked', '检查未通过'],
     absent: ['Path absent', '路径缺失'], invalidJson: ['Invalid JSON', 'JSON 无效'],
+    spaces: ['Show changed whitespace', '标出变化的空白字符'],
+    marks: ['SP space · TAB tab · LF line feed · CR carriage return', 'SP 空格 · TAB 制表符 · LF 换行 · CR 回车'],
     unavailable: ['No saved answer', '没有保存的回答'], blank: ['Empty string', '空字符串'],
     coverage: ['A dash means no data. Fractions below metrics show partial coverage.', '横线表示没有数据，指标下方的分数表示部分用例有记录。'],
     focus: ['Inspect', '查看'], ok: ['Pass', '通过'], fail: ['Fail', '失败'], root: ['Root', '根节点'],
     unchanged: ['Showing', '显示'], compared: ['Selected candidate', '当前候选组'],
     single: ['candidate', '个候选组'], oneCase: ['case', '条用例']
   };
-  let chinese = document.documentElement.lang === 'zh';
+  const requested = new URLSearchParams(location.search).get('lang');
+  let chinese = ['en','zh'].includes(requested) ? requested === 'zh' : document.documentElement.lang === 'zh';
+  let showWhitespace = true;
   let choice = 0;
   let selected = 0;
   let active = [];
@@ -156,14 +160,43 @@
     drawCase();
   }
 
+  // A generated label makes changed whitespace visible without replacing the text.
+  const invisible = /^[\s\u200B-\u200D\u2060]+$/u;
+  const names = { ' ': 'SP', '\t': 'TAB', '\r': 'CR', '\n': 'LF', '\u00A0': 'NBSP' };
+  function markChange(value) {
+    const mark = el('mark', value);
+    if (!invisible.test(value)) return mark;
+    const tags = [];
+    for (const match of value.matchAll(/(.)\1*/gsu)) {
+      const char = match[1];
+      const tag = names[char] || 'U+' + char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+      const count = match[0].length / char.length;
+      tags.push(tag + (count > 1 ? ' × ' + count : ''));
+    }
+    mark.dataset.space = tags.join(' ');
+    return mark;
+  }
+  // A long common prefix can put even a one-character edit above the LCS limit.
+  function whitespaceFallback(left, right) {
+    let start = 0, a = left.length, b = right.length;
+    while (start < a && start < b && left[start] === right[start]) start++;
+    while (a > start && b > start && left[a - 1] === right[b - 1]) { a--; b--; }
+    const change = (value, end) => {
+      const edit = value.slice(start, end);
+      if (!edit || edit.length > 16000 || !invisible.test(edit)) return [value];
+      return [value.slice(0, start), markChange(edit), value.slice(end)];
+    };
+    return [change(left, a), change(right, b)];
+  }
+
   // Align words by their longest common subsequence. Bound memory on long responses.
   function diff(left, right) {
-    if (!left || !right || left === right) return [[left], [right]];
+    if (left === null || right === null || left === right) return [[left], [right]];
     const segments = text => Array.from(new Intl.Segmenter('en', { granularity: 'word' }).segment(text), s => s.segment);
-    if (!Intl.Segmenter || left.length + right.length > 16000) return [[left], [right]];
+    if (!left || !right || !Intl.Segmenter || left.length + right.length > 16000) return whitespaceFallback(left, right);
     const a = segments(left);
     const b = segments(right);
-    if (a.length * b.length > 450000) return [[left], [right]];
+    if (a.length * b.length > 450000) return whitespaceFallback(left, right);
     const grid = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
     for (let i = a.length - 1; i >= 0; i--) {
       for (let j = b.length - 1; j >= 0; j--) {
@@ -178,9 +211,9 @@
         old.push(a[i++]);
         fresh.push(b[j++]);
       } else if (j === b.length || (i < a.length && grid[i + 1][j] >= grid[i][j + 1])) {
-        old.push(el('mark', a[i++]));
+        old.push(markChange(a[i++]));
       } else {
-        fresh.push(el('mark', b[j++]));
+        fresh.push(markChange(b[j++]));
       }
     }
     return [old, fresh];
@@ -271,7 +304,28 @@
     if (unmarked) prompt.append(' ', el('em', t('noDetails')));
     const headers = el('div', undefined, 'rule-grid cap');
     headers.append(el('span', t('checks')), el('span', baseline.name), el('span', candidate.name));
-    container.append(head, prompt, pair);
+    container.append(head, prompt);
+    if (pair.querySelector('[data-space]')) {
+      const note = el('div', undefined, 'whitespace');
+      const toggle = el('button', t('spaces'));
+      toggle.type = 'button';
+      const refreshMarks = () => {
+        pair.classList.toggle('reveal-spaces', showWhitespace);
+        toggle.setAttribute('aria-pressed', String(showWhitespace));
+        for (const mark of pair.querySelectorAll('[data-space]')) {
+          if (showWhitespace) mark.setAttribute('aria-label', mark.dataset.space);
+          else mark.removeAttribute('aria-label');
+        }
+      };
+      toggle.addEventListener('click', () => {
+        showWhitespace = !showWhitespace;
+        refreshMarks();
+      });
+      refreshMarks();
+      note.append(toggle, el('span', t('marks')));
+      container.append(note);
+    }
+    container.append(pair);
     if (!textMode) container.append(headers);
     item.checks.forEach((rule, j) => {
       const row = el('div', undefined, 'rule-grid');
