@@ -1,0 +1,6 @@
+event: answer
+data: {"minutes":"8","reply":"The estimated wait is about 8 minutes."}
+
+data: [DONE]
+
+: end of capture

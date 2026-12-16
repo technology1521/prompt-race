@@ -1,0 +1,6 @@
+event: answer
+data: {"days":30,"reply":"Returns are welcome for 30 days."}
+
+data: [DONE]
+
+: end of capture

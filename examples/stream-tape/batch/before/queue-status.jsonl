@@ -1,0 +1,3 @@
+{"id":"answer-queue-status","role":"assistant","delta":"{\"minutes\":","t_ms":100}
+{"id":"answer-queue-status","role":"assistant","delta":"8,\"reply\":\"The estimated wait is about 8 minutes.\"}","t_ms":144}
+{"id":"answer-queue-status","done":true,"t_ms":156}

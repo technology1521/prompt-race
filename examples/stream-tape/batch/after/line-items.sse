@@ -1,0 +1,6 @@
+event: answer
+data: {"items":[{"name":"blue pencil","qty":1},{"name":"green pen","qty":2}]}
+
+data: [DONE]
+
+: end of capture

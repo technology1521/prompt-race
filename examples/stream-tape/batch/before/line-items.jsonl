@@ -1,0 +1,3 @@
+{"id":"answer-line-items","role":"assistant","delta":"{\"items\":","t_ms":100}
+{"id":"answer-line-items","role":"assistant","delta":"[{\"name\":\"blue pencil\",\"qty\":1},{\"name\":\"green pen\",\"qty\":2}]}","t_ms":144}
+{"id":"answer-line-items","done":true,"t_ms":156}

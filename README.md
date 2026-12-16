@@ -120,6 +120,8 @@ This example writes both reports and exits **1** because `window` lost a check. 
 
 Already have a Promptfoo JSONL export? [Recheck two columns offline](examples/promptfoo/). The example aligns six shuffled results by test index. Both columns score 2/3, but one changed the return policy from 30 to 130 days.
 
+Working with saved streams? [Convert a pair of capture folders](examples/stream-tape/) using Stream Tape. Both answers say eight minutes, but the value changed from `8` to `"8"`. The example catches a change a human reviewer could easily miss.
+
 The [adapter](examples/import.mjs) reads [saved envelopes](examples/recordings.jsonl) and takes text from `response.choices[0].message.content`. Edit `convert()` to match your own format. The destination must be a new file.
 
 ```sh

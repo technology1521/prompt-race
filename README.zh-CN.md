@@ -120,6 +120,8 @@ node race.mjs cases.local.json old.local.jsonl new.local.jsonl --lang zh --html 
 
 已有 Promptfoo 导出的 JSONL？[离线复核其中两列](examples/promptfoo/README.zh-CN.md)。示例按测试序号对齐六条乱序记录。两组都通过了 2/3，其中一组却把退货期从 30 天写成了 130 天。
 
+如果保存的是流式回答，可以用 Stream Tape [按用例对齐两组录制](examples/stream-tape/README.zh-CN.md)。两版都说等八分钟，字段却从数字 `8` 变成字符串 `"8"`。试试哪条检查能发现这个变化。
+
 [导入脚本](examples/import.mjs) 从[示例记录](examples/recordings.jsonl) 的 `response.choices[0].message.content` 读取文本。根据自己的日志格式修改 `convert()` 即可。为保护原始数据，导入脚本要求目标文件尚不存在。
 
 ```sh
