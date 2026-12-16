@@ -36,6 +36,7 @@
   let choice = 0;
   let selected = 0;
   let active = [];
+  let ruleText = [];
   const t = key => dictionary[key][chinese ? 1 : 0];
   const el = (tag, content, cls) => {
     const element = document.createElement(tag);
@@ -70,6 +71,9 @@
       comparisons.length + ' ' + t(comparisons.length === 1 ? 'single' : 'candidates');
     $('find').placeholder = t('search');
     $('find').setAttribute('aria-label', t('search'));
+    $('find').title = textMode ? t('search') : (chinese ?
+      '搜索用例、提示词、回答或规则，例如 /minutes' :
+      'Search cases, prompts, answers or checks such as /minutes');
     $('filter').setAttribute('aria-label', t('filter'));
     $('list').setAttribute('aria-label', t('review'));
     $('coverage').textContent = t('coverage');
@@ -141,8 +145,9 @@
     suite.cases.forEach(({ id, prompt }, i) => {
       const state = states[i];
       if (filter !== 'all' && state !== filter) return;
-      if (term && ![id, prompt, baseline.rows[i].output, runs[choice + 1].rows[i].output]
-        .some(text => text && normalize(text).includes(term))) return;
+      if (term && !ruleText[i].some(value => value.includes(term)) &&
+        ![id, prompt, baseline.rows[i].output, runs[choice + 1].rows[i].output]
+          .some(text => text && normalize(text).includes(term))) return;
       active.push(i);
       const b = el('button', undefined, 'row ' + state);
       b.type = 'button';
@@ -239,9 +244,18 @@
     return card;
   }
 
+  function ruleValue(rule) {
+    return rule.pointer + ' = ' + JSON.stringify(rule.is);
+  }
+
+  function searchableCheck(rule) {
+    if ('pointer' in rule) return normalize(ruleValue(rule));
+    return normalize(rule.equals ?? rule.contains ?? rule.excludes);
+  }
+
   function describe(rule) {
     const node = el('code');
-    if ('pointer' in rule) node.textContent = (rule.pointer || t('root')) + ' = ' + JSON.stringify(rule.is);
+    if ('pointer' in rule) node.textContent = (rule.pointer ? '' : t('root')) + ruleValue(rule);
     else {
       const kind = ['equals', 'contains', 'excludes'].find(k => k in rule);
       node.append(el('b', t(kind)), JSON.stringify(rule[kind]));
@@ -350,7 +364,11 @@
       ['regression', 'improved', 'missing', 'failed', 'passed'];
     choice = 0;
     const checking = checkLab?.report === next;
-    if (!checking || selected < 0) selected = 0;
+    ruleText = suite.cases.map(item => item.checks.map(searchableCheck));
+    if (!checking) {
+      const firstRegression = demo || textMode ? -1 : comparisons[choice].states.indexOf('regression');
+      selected = Math.max(0, firstRegression);
+    } else if (selected < 0) selected = 0;
     $('run').replaceChildren(...comparisons.map(({ name }, i) => new Option(name, String(i))));
     $('run').disabled = comparisons.length < 2;
     $('filter').replaceChildren();

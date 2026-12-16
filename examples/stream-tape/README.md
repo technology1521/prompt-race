@@ -4,9 +4,9 @@
 
 The estimated wait stays at eight minutes. One client receives `8` and the next receives `"8"`. This synthetic batch shows how a JSON type change can break a check even when the sentence reads the same.
 
-Use Node.js 22+ and a trusted copy of [Stream Tape](https://github.com/technology1521/stream-tape/tree/v1.4.0) with plain SSE support. Place `stream-tape/` beside `prompt-race/`. The converter loads the local `stream-tape/tape.js` only when you run it. No package install or API call is needed.
+Use Node.js 22+ and a trusted copy of [Stream Tape](https://github.com/technology1521/stream-tape/tree/v1.5.0) with plain SSE support. Place `stream-tape/` beside `prompt-race/`. The converter loads the local `stream-tape/tape.js` only when you run it. No package install or API call is needed.
 
-When using [the v1.4.0 source ZIP](https://github.com/technology1521/stream-tape/archive/refs/tags/v1.4.0.zip), rename its extracted folder to `stream-tape`. Keep the folder names exactly as shown. Each JSONL record uses unique keys. Optional `t_ms` values must be nonnegative safe integers.
+When using [the v1.5.0 source ZIP](https://github.com/technology1521/stream-tape/archive/refs/tags/v1.5.0.zip), rename its extracted folder to `stream-tape`. Keep the folder names exactly as shown. Each JSONL record uses unique keys. Optional `t_ms` values must be nonnegative safe integers.
 
 From `prompt-race/examples/stream-tape/`, run these commands in order.
 
@@ -15,7 +15,7 @@ node convert.mjs batch output --plain-sse-after
 node ../../race.mjs ../check-the-checks/strong.json output/before.jsonl output/after.jsonl --html output/report.html --json output/report.json
 ```
 
-The converter exits **0**. Prompt Race exits **1** on purpose. Open `output/report.html` and inspect `queue-status`. The [suite](../check-the-checks/strong.json) expects the number `8` at `/minutes`. The baseline passes 3/3 and the candidate passes 2/3. To repeat the example, choose a new output directory in both commands.
+The converter exits **0**. Prompt Race exits **1** on purpose. Open `output/report.html` on **02 · queue-status**. Enter `/minutes` in the search box to keep just this case. Look for the quotes around `"8"` under **Checks**. The [suite](../check-the-checks/strong.json) expects the number `8` at `/minutes`. The baseline passes 3/3 and the candidate passes 2/3. To repeat the example, choose a new output directory in both commands.
 
 ## Use your own captures
 

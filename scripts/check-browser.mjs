@@ -1,7 +1,7 @@
 // Optional maintainer check. Supply a local Playwright installation and optionally Chromium.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -456,6 +456,52 @@ try {
   assert.doesNotMatch(readFileSync(independent, 'utf8'), /const checkFiles|id="checkLab"|130 days|red cable/);
   await page.goto(pathToFileURL(independent).href + '#checks-zh');
   assert.equal(await text('#detail h3'), 'my-case');
+  // A report whose first case still passes should open on the changed field.
+  const { parseSuite, parseRun, evaluate } = await import('../lib/evaluate.mjs');
+  const { makeReport } = await import('../lib/report.mjs');
+  const suiteForSearch = parseSuite(input('check-the-checks/strong.json'));
+  const makeRun = (name, minutes) => parseRun([
+    row('refund-window', '{"days":30}'), row('queue-status', JSON.stringify({minutes})),
+    row('line-items', '{"items":[{"name":"blue pencil","qty":1},{"name":"green pen","qty":2}]}')
+  ].join('\n'), name, suiteForSearch);
+  const pair = evaluate(suiteForSearch, [makeRun('A', 8), makeRun('B', '8')]);
+  const reportPath = path.join(output, 'field-search.html');
+  writeFileSync(reportPath, makeReport(pair));
+  await page.goto(pathToFileURL(reportPath).href);
+  assert.equal(await text('h3'), 'queue-status');
+  assert.match(await text('#detail'), /Got "8"/);
+  await $('#find').fill('/MINUTES = 8');
+  assert.equal(await $('.row').count(), 1);
+  await $('#language').click();
+  assert.equal(await text('h3'), 'queue-status');
+  assert.match(await text('#detail'), /实际 "8"/);
+  await $('#filter').selectOption('passed');
+  assert.equal(await $('.row').count(), 0);
+  await $('#find').fill('/items/1/qty');
+  assert.equal(await text('h3'), 'line-items');
+  await $('#filter').selectOption('all');
+  await $('#find').fill('/minutes');
+  assert.equal(await text('h3'), 'queue-status');
+  await $('#find').fill('queue-status');
+  assert.equal(await $('.row').count(), 1);
+  await $('#find').fill('/no-such-field');
+  assert.equal(await $('.row').count(), 0);
+  // A text rule may be the only occurrence of a forbidden phrase.
+  const exclusionSuite = parseSuite(JSON.stringify({ name: 'Escalation', cases: [
+    { id: 'case-A', prompt: 'Reply briefly', checks: [{ excludes: 'unresolved café' }] },
+    { id: 'case-B', prompt: 'Second reply', checks: [{ equals: 'ok' }] }
+  ] }));
+  const messages = [row('case-A', 'ok'), row('case-B', 'ok')].join('\n');
+  const excluded = evaluate(exclusionSuite, ['before', 'after'].map(k => parseRun(messages, k, exclusionSuite)));
+  const phrasePage = path.join(output, 'phrase-search.html');
+  writeFileSync(phrasePage, makeReport(excluded, 'zh'));
+  await page.goto(pathToFileURL(phrasePage).href);
+  await $('#find').fill('UNRESOLVED CAFE\u0301');
+  assert.equal(await $('.row').count(), 1);
+  assert.equal(await text('h3'), 'case-A');
+  assert.match(await text('#detail'), /unresolved café/);
+  await $('#find').fill('/minutes');
+  assert.equal(await $('.row').count(), 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
   console.log('Chromium ' + browser.version() + ' verified 12 report, 14 importer and 12 blind layouts, seven whitespace pairs, drag/drop, keyboard, validation, reset, three HTML round trips, CLI parity, offline voting, save/restore and reveal. Zero external requests.');

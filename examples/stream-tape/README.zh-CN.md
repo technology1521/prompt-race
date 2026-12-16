@@ -4,9 +4,9 @@
 
 两次回答都说预计等候八分钟，客户端收到的值却从数字 `8` 变成了字符串 `"8"`。这组合成样本展示了同一句话如何因为 JSON 字段类型变化而未通过检查。
 
-需要 Node.js 22 及以上版本，以及支持纯文本 SSE 的可信 [Stream Tape](https://github.com/technology1521/stream-tape/tree/v1.4.0) 源码。把 `stream-tape/` 和 `prompt-race/` 放在同一目录下。只有执行转换命令才会加载本地 `stream-tape/tape.js`，无需安装依赖或调用接口。
+需要 Node.js 22 及以上版本，以及支持纯文本 SSE 的可信 [Stream Tape](https://github.com/technology1521/stream-tape/tree/v1.5.0) 源码。把 `stream-tape/` 和 `prompt-race/` 放在同一目录下。只有执行转换命令才会加载本地 `stream-tape/tape.js`，无需安装依赖或调用接口。
 
-如果下载了 [v1.4.0 源码包](https://github.com/technology1521/stream-tape/archive/refs/tags/v1.4.0.zip)，解压后请把文件夹改名为 `stream-tape`。每条 JSONL 记录的键名必须唯一，可选的 `t_ms` 必须是非负的安全整数。
+如果下载了 [v1.5.0 源码包](https://github.com/technology1521/stream-tape/archive/refs/tags/v1.5.0.zip)，解压后请把文件夹改名为 `stream-tape`。每条 JSONL 记录的键名必须唯一，可选的 `t_ms` 必须是非负的安全整数。
 
 在 `prompt-race/examples/stream-tape/` 目录依次执行两条命令。
 
@@ -15,7 +15,7 @@ node convert.mjs batch output --plain-sse-after
 node ../../race.mjs ../check-the-checks/strong.json output/before.jsonl output/after.jsonl --html output/report.html --json output/report.json
 ```
 
-转换成功返回 **0**，评分命令按预期返回 **1**。打开 `output/report.html`，查看 `queue-status`。[评分规则](../check-the-checks/strong.json) 要求 `/minutes` 是数字 `8`。基线通过 3/3，候选通过 2/3。再次演示时，把两条命令中的 `output` 都换成新的目录名。
+转换成功返回 **0**，评分命令按预期返回 **1**。打开 `output/report.html`，报告会选中 **02 · queue-status**。搜索 `/minutes` 可只保留这条用例。在“检查项”中查看实际值 `"8"` 两边的引号。[评分规则](../check-the-checks/strong.json) 要求 `/minutes` 是数字 `8`。基线通过 3/3，候选通过 2/3。再次演示时，把两条命令中的 `output` 都换成新的目录名。
 
 ## 换成自己的录制文件
 

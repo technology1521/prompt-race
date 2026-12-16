@@ -65,7 +65,7 @@ node race.mjs demo --html report.html
 
 The demo lists regressions and exits 0 by default. Run `node race.mjs demo --fail-on regression` separately to get exit 1 for the same regressions. File comparisons use this policy by default.
 
-Open `report.html`. Use the colored case strip to jump to a change. Search prompts, case IDs or answers in the selected pair. The language switch changes the interface and leaves your saved text intact.
+Open `report.html`. Use the colored case strip to jump to a change. Scored reports open on the first regression in the first comparison, or the first case if none regressed. Search prompts, case IDs, either answer, a text check or a JSON rule such as `/minutes = 8`. The language switch changes the interface and leaves your saved text intact.
 
 ## Compare your runs
 
@@ -121,6 +121,8 @@ This example writes both reports and exits **1** because `window` lost a check. 
 Already have a Promptfoo JSONL export? [Recheck two columns offline](examples/promptfoo/). The example aligns six shuffled results by test index. Both columns score 2/3, but one changed the return policy from 30 to 130 days.
 
 Working with saved streams? [Convert a pair of capture folders](examples/stream-tape/) using Stream Tape. Both answers say eight minutes, but the value changed from `8` to `"8"`. The example catches a change a human reviewer could easily miss.
+
+If `See[1].` turns into `See.`, [switch between three senders and two readers](https://technology1521.github.io/notes/missing-citation/) before scoring. If a transcript joins two replies, [compare their original events](https://technology1521.github.io/stream-tape/#sample=split&event=2&lang=en).
 
 The [adapter](examples/import.mjs) reads [saved envelopes](examples/recordings.jsonl) and takes text from `response.choices[0].message.content`. Edit `convert()` to match your own format. The destination must be a new file.
 
